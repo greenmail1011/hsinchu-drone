@@ -54,6 +54,7 @@
   .lbl .r{font-size:10px;color:#667085;line-height:1.2}
   .lbl .n{font-size:13px;font-weight:900;color:var(--c);line-height:1.25}
   .zl{font-family:"Noto Sans TC",sans-serif;pointer-events:none;font-size:12px;font-weight:900;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.85);white-space:nowrap}
+  .zl.faint{opacity:.5;color:#8b8a85!important;border-color:#d6d1c6!important;background:rgba(255,255,255,.55);font-weight:500;font-size:11px}
   #hint{position:absolute;left:10px;bottom:10px;background:rgba(29,36,51,.85);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;pointer-events:none;max-width:70%}
   #status{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);font-size:12.5px;padding:6px 10px;border-radius:8px;pointer-events:none}
   #err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute)}
@@ -67,6 +68,7 @@
     .lbl .n{font-size:11px}
     .zl{font-size:10px;padding:0 6px}
     #hint{display:none}
+    .zl.faint{font-size:9px;opacity:.45}
     #status{font-size:11px;padding:4px 8px}
     main{flex-direction:column}
     aside{width:auto;border-left:none;border-top:1px solid var(--line);max-height:40vh}
@@ -93,7 +95,7 @@
 <main>
   <div id="stage">
     <div id="status"></div>
-    <div id="hint">滑鼠移到灰色區域可看名稱 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」</div>
+    <div id="hint">滑鼠移到灰色區域可看清楚 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」</div>
     <div id="err">這個瀏覽器無法顯示 3D（需要 WebGL）。請改用電腦版 Chrome 開啟。</div>
   </div>
   <aside>
@@ -443,7 +445,7 @@ function setEdit(on){
   document.getElementById('bRot').style.display=on?'':'none';
   document.getElementById('bReset').style.display=on?'':'none';
   const h=document.getElementById('hint');
-  h.textContent=on?'編輯中：拖拉球籠、報到、等候、充電、選手操作區 · 選取後可旋轉 · 完成後按「✓ 完成」':'滑鼠移到灰色區域可看名稱 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」';
+  h.textContent=on?'編輯中：拖拉球籠、報到、等候、充電、選手操作區 · 選取後可旋轉 · 完成後按「✓ 完成」':'滑鼠移到灰色區域可看清楚 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」';
   h.style.background=on?'rgba(232,89,12,.92)':'';
   h.style.display=on?'block':'';
   if(!on) select(null);
@@ -511,9 +513,9 @@ let showCtx=false;
 let hoverItem=null, hoverTimer=null;
 function setHover(it){
   if(hoverItem===it) return;
-  if(hoverItem&&!showCtx){hoverItem.label.visible=false; if(hoverItem.color){hoverItem.mesh.material.color.set('#cfc8bb');hoverItem.mesh.material.opacity=.35;}}
+  if(hoverItem&&!showCtx){hoverItem.label.element.classList.add('faint'); if(hoverItem.color){hoverItem.mesh.material.color.set('#cfc8bb');hoverItem.mesh.material.opacity=.35;}}
   hoverItem=it;
-  if(it&&!showCtx){it.label.visible=true; if(it.color){it.mesh.material.color.set(it.color);it.mesh.material.opacity=.8;}}
+  if(it&&!showCtx){it.label.element.classList.remove('faint'); if(it.color){it.mesh.material.color.set(it.color);it.mesh.material.opacity=.8;}}
   renderer.domElement.style.cursor=it?'pointer':'';
 }
 function hoverHit(ev){
@@ -536,7 +538,7 @@ function tapCtx(ev){
   if(it&&ev.pointerType!=='mouse') hoverTimer=setTimeout(()=>setHover(null),4000);
 }
 function applyCtx(){
-  ctxLabels.forEach(l=>l.visible=showCtx);
+  ctxLabels.forEach(l=>{l.visible=true;l.element.classList.toggle('faint',!showCtx);});
   ctxMeshes.forEach(m=>{ if(m.material){ if(m.isLine){m.visible=showCtx;} else { m.material.color.set(showCtx?(m.userData.c||m.material.color):'#cfc8bb'); m.material.opacity=showCtx?.75:.35; if(!m.userData.c) m.visible=showCtx; } } });
   document.getElementById('bCtx').classList.toggle('on',showCtx);
   document.getElementById('bCtx').textContent=showCtx?'隱藏周邊':'顯示周邊';
