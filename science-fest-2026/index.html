@@ -164,8 +164,8 @@
     <span id="hits"></span>
   </div>
   <div class="wrap chips">
-    <a href="#schedule">👥 人力安排</a>
     <a href="#venue3d">🗺 場地分工圖</a>
+    <a href="#schedule">👥 人力安排</a>
     <a href="#roster">📝 排班名單</a>
     <a href="#todo">待辦</a>
     <a href="#logistics">🍱 後勤（便當・設備）</a>
@@ -180,6 +180,23 @@
 </nav>
 
 <main class="wrap">
+
+<section id="venue3d">
+  <h2><span class="n">圖</span>場地分工 3D 示意圖</h2>
+  <div class="card">
+    <p class="note" style="margin:0 0 8px">A、B 兩場輪流開打：一場比賽時，另一場換電池、散熱；裁判組跟著比賽的場地移動。配置依風LIVEHOUSE現場照片推估，12/1 場佈時依實際量測與主辦方指定區域調整。</p>
+    <div class="v3d-days" id="v3d-days"></div>
+    <svg id="v3d" viewBox="0 0 760 480" role="img" aria-label="無人機足球體驗場地分工示意圖" style="width:100%;height:auto;display:block"></svg>
+    <div class="v3d-legend">
+      <span><i style="background:#0b5cad"></i>炳富、歐愷、鉢卿</span>
+      <span><i style="background:#2b8a3e"></i>其他夥伴</span>
+      <span><i style="background:#e8590c"></i>待確認</span>
+    </div>
+    <div class="v3d-roles" id="v3d-roles"></div>
+    <p class="note" id="v3d-note"></p>
+  </div>
+</section>
+
 
 
 
@@ -208,20 +225,7 @@
   <p class="note">排班版本：11/30 理事長更新。平日已全部排滿；週末 12/5、12/6 名單各 6 人，攤位人選待理事長確認。工作費：平日半天 1,000 元、平日全天 1,600 元、假日全天 2,000 元（每人每天）。標「待補」的是還沒排到人的名額。平日只有室內；攤位只有週六、日需要人力。工作人員便當與主辦方一起準備。</p>
 </section>
 
-<section id="venue3d">
-  <h2><span class="n">圖</span>場地分工 3D 示意圖</h2>
-  <div class="card">
-    <div class="v3d-days" id="v3d-days"></div>
-    <svg id="v3d" viewBox="0 0 760 450" role="img" aria-label="無人機足球體驗場地分工示意圖" style="width:100%;height:auto;display:block"></svg>
-    <div class="v3d-legend">
-      <span><i style="background:#0b5cad"></i>主要工作（炳富、歐愷、鉢卿）</span>
-      <span><i style="background:#2b8a3e"></i>輔助工作</span>
-      <span><i style="background:#e8590c"></i>待確認</span>
-    </div>
-    <div class="v3d-roles" id="v3d-roles"></div>
-    <p class="note" id="v3d-note"></p>
-  </div>
-</section>
+
 
 <section id="roster">
   <h2><span class="n">2</span>排班名單與接龍</h2>
@@ -531,44 +535,45 @@ document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>{q.value=b.d
 // ===== 3D venue =====
 (function(){
 const ROLE={
-  cmd:{t:"總指揮・安全",d:"安全講解、控場、對主辦與館方"},
-  tech:{t:"技術・飛控",d:"開機配對、故障排除、充電排程"},
-  teach:{t:"主裁判・教學",d:"操作教學、主持比賽、判分"},
-  safe:{t:"場邊安全",d:"守出入口、不靠近網子、撿球計時"},
-  reg:{t:"報到・器材・電池",d:"核對人數、6 人一組、發收器材、換電池"},
+  cmd:{t:"總指揮",d:"控場、安排場次輪替、對主辦與館方"},
+  ref:{t:"主裁判",d:"操作教學、主持比賽、判分"},
+  goal:{t:"球門裁判",d:"看球是否穿過球門、舉手示意"},
+  tech:{t:"技術・換電池",d:"開機配對、故障排除；備場換電池、散熱"},
+  reg:{t:"報到・器材",d:"核對人數、6 人一組、發收遙控器與護目鏡"},
   booth:{t:"戶外攤位",d:"科學市集攤位（週末）"}
 };
 const CORE=["炳富","歐愷","鉢卿"];
-const wd=(safe,reg)=>({cmd:["炳富"],tech:["歐愷"],teach:["鉢卿"],safe,reg});
+const wd=(g1,g2)=>({cmd:["炳富"],ref:["鉢卿"],goal:[g1,g2],tech:["歐愷"],reg:["炳富兼"]});
+const WE={cmd:["炳富"],ref:["炳富兼"],goal:["柏宏","湘昀"],tech:["歐愷","合治"],reg:["廷宇"],booth:["待確認"]};
 const PLAN=[
-  {d:"12/2",w:"三",r:wd(["家怡"],["澔平"])},
-  {d:"12/3",w:"四",r:{cmd:["炳富"],tech:["歐愷（上午）","炳富兼（下午）"],teach:["鉢卿"],safe:["澔平"],reg:["玫昉","家怡（下午）"]},note:"歐愷只到上午，下午技術由炳富兼任；開場前請歐愷把電池充電順序貼在充電區。"},
-  {d:"12/4",w:"五",r:wd(["家怡"],["澔平"])},
-  {d:"12/5",w:"六",r:{cmd:["炳富"],tech:["歐愷"],teach:["炳富兼"],safe:["柏宏","廷宇"],reg:["湘昀","合治"],booth:["待確認"]},note:"週末鉢卿不在，教學由炳富兼任；建議事先請鉢卿教柏宏或湘昀固定的教學說法。攤位人選待理事長確認，若從 6 人中抽人，建議抽廷宇。"},
-  {d:"12/6",w:"日",r:{cmd:["炳富"],tech:["歐愷"],teach:["炳富兼"],safe:["柏宏","廷宇"],reg:["湘昀","合治"],booth:["待確認"]},note:"週末鉢卿不在，教學由炳富兼任；攤位人選待理事長確認。"},
-  {d:"12/8",w:"二",r:wd(["家怡"],["澔平"])},
-  {d:"12/9",w:"三",r:wd(["金瑩"],["玫昉"]),note:"上午體驗 08:00–12:00；下午 13:00–17:00 撤展由炳富指揮、歐愷清點打包，金瑩（到 14:00）、玫昉協助搬運。"}
+  {d:"12/2",w:"三",r:wd("家怡","澔平")},
+  {d:"12/3",w:"四",r:{cmd:["炳富"],ref:["鉢卿"],goal:["澔平","玫昉"],tech:["歐愷（上午）","家怡（下午）"],reg:["炳富兼"]},note:"歐愷只到上午；下午由家怡換電池、炳富看技術。開場前請歐愷把電池順序貼在充電區。"},
+  {d:"12/4",w:"五",r:wd("家怡","澔平")},
+  {d:"12/5",w:"六",r:WE,note:"週末鉢卿不在，主裁判由炳富擔任，報到交給廷宇。攤位人選待理事長確認。人潮多想兩場同時開打時，可請等候隊伍派人當球門裁判。"},
+  {d:"12/6",w:"日",r:WE,note:"週末鉢卿不在，主裁判由炳富擔任，報到交給廷宇。攤位人選待理事長確認。"},
+  {d:"12/8",w:"二",r:wd("家怡","澔平")},
+  {d:"12/9",w:"三",r:wd("金瑩","玫昉"),note:"上午體驗 08:00–12:00；下午 13:00–17:00 撤展由炳富指揮、歐愷清點打包，金瑩（到 14:00）、玫昉協助搬運。"}
 ];
-const S=21, OX=300, OY=40;
-const P=(x,y,z=0)=>[OX+(x-y)*0.866*S, OY+(x+y)*0.5*S - z*S];
+const S=38, CX=380, BY=445;
+const P=(x,y,z=0)=>{const f=1/(1+y*0.03);return [CX+(x-8)*S*f, BY-(y*S*0.6+z*S)*f];};
 const pts=a=>a.map(p=>P(...p).map(v=>v.toFixed(1)).join(",")).join(" ");
 const poly=(a,fill,stroke,extra="")=>`<polygon points="${pts(a)}" fill="${fill}" stroke="${stroke}" stroke-width="1" ${extra}/>`;
 const line=(a,b,stroke,w=1,extra="")=>{const p=P(...a),q=P(...b);return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;};
 const txt=(x,y,z,t,size=12,fill="#667085",weight=500)=>{const p=P(x,y,z);return `<text x="${p[0]}" y="${p[1]}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="middle">${t}</text>`;};
 let LABELS=[];
 function cage(x0,y0,w,d,h,label){
+  const X=[x0,x0+w],Y=[y0,y0+d];
+  const c=(i,j,z)=>[X[i],Y[j],z];
   let g="";
-  g+=poly([[x0,y0,0],[x0+w,y0,0],[x0+w,y0+d,0],[x0,y0+d,0]],"#e7f0fa","#0b5cad");
-  g+=poly([[x0,y0,0],[x0,y0+d,0],[x0,y0+d,h],[x0,y0,h]],"rgba(11,92,173,.06)","rgba(11,92,173,.45)");
-  g+=poly([[x0,y0,0],[x0+w,y0,0],[x0+w,y0,h],[x0,y0,h]],"rgba(11,92,173,.06)","rgba(11,92,173,.45)");
-  for(let i=1;i<6;i++){g+=line([x0+w*i/6,y0,0],[x0+w*i/6,y0,h],"rgba(11,92,173,.18)");}
-  for(let i=1;i<3;i++){g+=line([x0,y0+d*i/3,0],[x0,y0+d*i/3,h],"rgba(11,92,173,.18)");}
-  g+=line([x0+w,y0+d,0],[x0+w,y0+d,h],"rgba(11,92,173,.45)");
-  g+=line([x0+w,y0,0],[x0+w,y0,h],"rgba(11,92,173,.45)");
-  g+=line([x0,y0+d,0],[x0,y0+d,h],"rgba(11,92,173,.45)");
-  g+=poly([[x0,y0,h],[x0+w,y0,h],[x0+w,y0+d,h],[x0,y0+d,h]],"rgba(11,92,173,.04)","rgba(11,92,173,.45)");
-  [[x0+w*.3,y0+d*.4],[x0+w*.55,y0+d*.6],[x0+w*.75,y0+d*.35]].forEach(([a,b])=>{const p=P(a,b,1.2);g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffd8a8" stroke="#e8590c"/>`;});
-  LABELS.push(txt(x0+w/2,y0+d/2,3.6,label,13,"#0b5cad",700));
+  g+=poly([c(0,0,0),c(1,0,0),c(1,1,0),c(0,1,0)],"#e7f0fa","#0b5cad");
+  g+=poly([c(0,1,0),c(1,1,0),c(1,1,h),c(0,1,h)],"rgba(11,92,173,.06)","rgba(11,92,173,.35)");
+  g+=poly([c(0,0,0),c(0,1,0),c(0,1,h),c(0,0,h)],"rgba(11,92,173,.06)","rgba(11,92,173,.35)");
+  g+=poly([c(1,0,0),c(1,1,0),c(1,1,h),c(1,0,h)],"rgba(11,92,173,.06)","rgba(11,92,173,.35)");
+  for(let i=1;i<6;i++){g+=line([x0,y0+d*i/6,0],[x0,y0+d*i/6,h],"rgba(11,92,173,.15)");g+=line([x0+w,y0+d*i/6,0],[x0+w,y0+d*i/6,h],"rgba(11,92,173,.15)");}
+  [[x0+w*.35,y0+d*.3],[x0+w*.65,y0+d*.55],[x0+w*.4,y0+d*.8]].forEach(([a,b])=>{const p=P(a,b,1.3);g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffd8a8" stroke="#e8590c"/>`;});
+  g+=poly([c(0,0,0),c(1,0,0),c(1,0,h),c(0,0,h)],"rgba(11,92,173,.07)","rgba(11,92,173,.5)");
+  g+=poly([c(0,0,h),c(1,0,h),c(1,1,h),c(0,1,h)],"rgba(11,92,173,.04)","rgba(11,92,173,.5)");
+  LABELS.push(txt(x0+w/2,y0+d*0.13,h+0.6,label,12,"#0b5cad",700));
   return g;
 }
 function pin(x,y,role,names){
@@ -576,36 +581,45 @@ function pin(x,y,role,names){
   const isCore=names.some(n=>CORE.some(c=>n.startsWith(c)));
   const tbc=names.some(n=>n.includes("待確認"));
   const col=tbc?"#e8590c":isCore?"#0b5cad":"#2b8a3e";
-  const label=names.join("、");
-  const w=Math.max(ROLE[role].t.length*12, label.length*14.5)+20;
+  const lines=names.join("、").length>7?names:[names.join("、")];
+  const w=Math.max(ROLE[role].t.length*12, ...lines.map(l=>l.length*14.5))+20;
+  const h=24+lines.length*17;
   let g=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="4.5" fill="${col}" opacity=".25"/>`;
-  g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${top[0]}" y2="${top[1]+18}" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+  g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${top[0]}" y2="${top[1]+h-22}" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
   g+=`<circle cx="${p[0]}" cy="${p[1]-2}" r="5" fill="${col}"/>`;
-  g+=`<g transform="translate(${top[0]-w/2},${top[1]-22})"><rect width="${w}" height="40" rx="8" fill="#fff" stroke="${col}" stroke-width="1.5"/><text x="${w/2}" y="15" font-size="11" fill="#667085" text-anchor="middle">${ROLE[role].t}</text><text x="${w/2}" y="32" font-size="14" font-weight="700" fill="${col}" text-anchor="middle">${label}</text></g>`;
+  g+=`<g transform="translate(${top[0]-w/2},${top[1]-22})"><rect width="${w}" height="${h}" rx="8" fill="#fff" stroke="${col}" stroke-width="1.5"/><text x="${w/2}" y="15" font-size="11" fill="#667085" text-anchor="middle">${ROLE[role].t}</text>${lines.map((l,i)=>`<text x="${w/2}" y="${32+i*17}" font-size="14" font-weight="700" fill="${col}" text-anchor="middle">${l}</text>`).join("")}</g>`;
   return g;
 }
 function draw(i){
   const day=PLAN[i], r=day.r;
   let g=""; LABELS=[];
-  g+=poly([[0,0,0],[23,0,0],[23,14,0],[0,14,0]],"#f5f3ee","#c8c2b4");
-  g+=poly([[19,0.5,0],[22.5,0.5,0],[22.5,7,0],[19,7,0]],"#fff1e6","#e8590c",'stroke-dasharray="5 3"');
-  LABELS.push(txt(20.75,8.2,0,"充電區・技術桌（不開放）",11,"#e8590c",700));
-  for(let k=0;k<3;k++){const q=P(19.8+k*0.9,1.6,0.6);g+=`<rect x="${q[0]-7}" y="${q[1]-4}" width="14" height="8" rx="2" fill="#e8590c" opacity=".7"/>`;}
-  g+=poly([[19.6,4.8,0],[22,4.8,0],[22,6.4,0],[19.6,6.4,0]],"#e4e0d6","#98a2b3");
-  g+=cage(2,2,6,3,3,"A 場 6×3×3 m");
-  g+=cage(11,2,6,3,3,"B 場 6×3×3 m");
-  g+=poly([[1,11.5,0],[6,11.5,0],[6,13.5,0],[1,13.5,0]],"#e9f7ec","#2b8a3e");
-  LABELS.push(txt(3.5,14.6,0,"入口・報到",11,"#2b8a3e",700));
-  g+=poly([[9,10.5,0],[13,10.5,0],[13,13,0],[9,13,0]],"#f2f4f7","#98a2b3",'stroke-dasharray="4 3"');
-  LABELS.push(txt(11,14,0,"觀賽・等候區",11,"#667085",700));
-  const sp=r.safe.length>1?[[5,7.2],[14,7.2]]:[[9.5,7.6]];
-  g+=pin(9.5,3.5,"teach",r.teach);
-  g+=pin(20.75,4,"tech",r.tech);
-  if(r.safe.length>1){g+=pin(5,7.2,"safe",[r.safe[0]]);g+=pin(14,7.2,"safe",[r.safe[1]]);}
-  else g+=pin(9.5,7.6,"safe",r.safe);
-  g+=pin(3.5,12.5,"reg",r.reg);
-  g+=pin(17,11.5,"cmd",r.cmd);
-  if(r.booth){g+=pin(8.5,13.3,"booth",r.booth);LABELS.push(txt(8.5,15,0,"← 往戶外攤位",11,"#e8590c",700));}
+  const W=16,D=26,H=4;
+  g+=poly([[0,D,0],[W,D,0],[W,D,H],[0,D,H]],"#efe4d0","#c8b89a");
+  g+=poly([[0,0,0],[0,D,0],[0,D,H],[0,0,H]],"#f3eadb","#c8b89a");
+  g+=poly([[W,0,0],[W,D,0],[W,D,H],[W,0,H]],"#f3eadb","#c8b89a");
+  g+=poly([[0,0,0],[W,0,0],[W,D,0],[0,D,0]],"#f7f1e6","#c8b89a");
+  g+=poly([[7,D,0],[9,D,0],[9,D,2.6],[7,D,2.6]],"#e9f7ec","#2b8a3e");
+  LABELS.push(txt(8,D,3.1,"逃生門（保持淨空）",11,"#2b8a3e",700));
+  g+=line([8,0,0],[8,D,0],"#a8a29a",4,'stroke-dasharray="7 5"');
+  g+=poly([[14.9,6,0],[16,6,0],[16,17,0],[14.9,17,0]],"#fff1e6","#e8590c",'stroke-dasharray="5 3"');
+  for(let k=0;k<4;k++){const q=P(15.45,8+k*2,0.4);g+=`<rect x="${q[0]-6}" y="${q[1]-4}" width="12" height="7" rx="2" fill="#e8590c" opacity=".75"/>`;}
+  LABELS.push(txt(15.4,5.2,0,"充電・技術",11,"#e8590c",700));
+  {const q=P(16,20,0.9);g+=`<rect x="${q[0]-6}" y="${q[1]-8}" width="9" height="13" rx="2" fill="#E24B4A"/>`;LABELS.push(txt(14.3,21,0.7,"消防栓",11,"#E24B4A",700));}
+  [22,16,10,4].forEach(y=>[1.4,14.6].forEach(x=>{g+=line([x,y,0],[x,y,H],"#ffffff",5);g+=line([x,y,0],[x,y,H],"#c8b89a",1);}));
+  g+=cage(2.5,9,3,6,3,"A 場（比賽中）");
+  g+=cage(10.5,9,3,6,3,"B 場（備場）");
+  g+=poly([[2,0.8,0],[6,0.8,0],[6,4,0],[2,4,0]],"#e9f7ec","#2b8a3e");
+  LABELS.push(txt(4,0.2,0,"報到・器材",11,"#2b8a3e",700));
+  g+=poly([[10,0.8,0],[14,0.8,0],[14,4,0],[10,4,0]],"#f2f4f7","#98a2b3",'stroke-dasharray="4 3"');
+  LABELS.push(txt(12,0.2,0,"等候・觀賽",11,"#667085",700));
+  LABELS.push(txt(8,-0.9,0,"↑ 主入口",12,"#1d2433",700));
+  g+=pin(6.9,12,"ref",r.ref);
+  g+=pin(4,8.1,"goal",[r.goal[0]]);
+  g+=pin(4,15.9,"goal",[r.goal[1]]);
+  g+=pin(12,7.6,"tech",r.tech);
+  g+=pin(8,4.2,"cmd",r.cmd);
+  g+=pin(4,2.4,"reg",r.reg);
+  if(r.booth){g+=pin(14.6,2.4,"booth",r.booth);LABELS.push(txt(14.6,-0.9,0,"→ 戶外攤位",11,"#e8590c",700));}
   document.getElementById("v3d").innerHTML=g+LABELS.join("");
   document.querySelectorAll("#v3d-days button").forEach((b,k)=>b.classList.toggle("on",k===i));
   document.getElementById("v3d-roles").innerHTML=Object.keys(ROLE).filter(k=>r[k]).map(k=>{
