@@ -84,8 +84,7 @@
 <div class="bar" id="days"></div>
 <div class="bar">
   <button class="tool" id="bEdit" type="button">✏️ 編輯配置</button>
-  <button class="tool" id="bSwap" type="button">⇄ 切換比賽場</button>
-  <button class="tool" id="bRot" type="button" style="display:none">⟳ 旋轉選取物</button>
+    <button class="tool" id="bRot" type="button" style="display:none">⟳ 旋轉選取物</button>
   <button class="tool" id="bPlay" type="button">⏸ 暫停走動</button>
   <button class="tool" id="bReset" type="button" style="display:none">↺ 重設配置</button>
   <button class="tool" id="bCtx" type="button">顯示周邊</button>
@@ -104,7 +103,7 @@
     <div id="roles"></div>
     <div class="note" id="dayNote" style="display:none"></div>
     <div class="tip">
-      A、B 兩場輪流開打：一場比賽時，另一場換電池、散熱；裁判組會走到比賽中的場地。<br>
+      A 場是練習場、B 場是正式競賽場：選手從排隊等候 → A 場練習試飛 → B 場正式比賽 → 從出口離場。<br>
       依主辦方「風LIVEHOUSE 平面配置圖」繪製：綠色區（約 8.1×6.9 m）是我們的範圍，兩座 3×6 m 球籠並排、中間 1.2 m；其他攤位僅供參考位置。充電區依主辦方 9/22 說明放在大廳右側不開放民眾的區域；那裡離球籠約 17 m，若左側「彈性後場區」可用會更近。選手操作區在綠色區外側。這兩點請和主辦方確認。<br>
       你拖拉後的配置只存在這台裝置的瀏覽器裡，按「重設配置」可還原。
     </div>
@@ -118,21 +117,21 @@ import { CSS2DRenderer, CSS2DObject } from './vendor/CSS2DRenderer.js';
 
 /* ---------- 每日資料 ---------- */
 const ROLE={
-  ref:{t:"主裁判",c:"#0b5cad",d:"主持比賽、判分、計時"},
-  teach:{t:"教學",c:"#7048e8",d:"帶下一組選手：操作教學、安全說明、分組"},
-  goal:{t:"球門裁判",c:"#2b8a3e",d:"看球是否穿過球門、舉手示意"},
-  tech:{t:"技術・換電池",c:"#e8590c",d:"開機配對、故障排除；備場換電池、散熱"},
-  reg:{t:"報到・器材",c:"#1098ad",d:"核對人數、發收遙控器與護目鏡"},
+  ref:{t:"主裁判（競賽場）",c:"#0b5cad",d:"B 場正式比賽：主持比賽、判分、計時"},
+  teach:{t:"教學（練習場）",c:"#7048e8",d:"A 場練習：操作教學、安全說明、帶選手試飛"},
+  goal:{t:"球門裁判",c:"#2b8a3e",d:"B 場兩端：看球是否穿過球門、舉手示意"},
+  tech:{t:"技術・換電池",c:"#e8590c",d:"兩場換電池、故障排除；往返充電區"},
+  reg:{t:"報到・器材",c:"#1098ad",d:"核對人數、6 人一組、發收遙控器與護目鏡"},
   booth:{t:"戶外攤位",c:"#868e96",d:"科學市集攤位（週末）"}
 };
 const wd=(g1,g2)=>({ref:["炳富"],teach:["鉢卿"],goal:[g1,g2],tech:["歐愷"],reg:["鉢卿兼"]});
-const WE={ref:["炳富"],goal:["柏宏","湘昀"],tech:["歐愷","合治"],reg:["廷宇"],booth:["待確認"]};
+const WE={ref:["炳富"],teach:["合治"],goal:["柏宏","湘昀"],tech:["歐愷"],reg:["廷宇"],booth:["待確認"]};
 const PLAN=[
   {d:"12/2",w:"三",time:"08:00–12:00（半天）",ses:"場次1 08:30–10:00、場次2 10:20–11:50",r:wd("家怡","澔平")},
   {d:"12/3",w:"四",time:"08:00–15:30（全天）",ses:"場次3、4（上午）、場次5 13:30–15:00",r:{ref:["炳富"],teach:["鉢卿"],goal:["澔平","玫昉"],tech:["歐愷（上午）","家怡（下午）"],reg:["鉢卿兼"]},note:"歐愷只到上午；下午由家怡換電池。開場前請歐愷把電池順序貼在充電區。"},
   {d:"12/4",w:"五",time:"08:00–12:00（半天）",ses:"場次6、7",r:wd("家怡","澔平")},
-  {d:"12/5",w:"六",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，沒有專職教學：廷宇報到時說明安全規則，炳富開賽前簡短教學。攤位人選待理事長確認。"},
-  {d:"12/6",w:"日",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，沒有專職教學：廷宇報到時說明安全規則，炳富開賽前簡短教學。攤位人選待理事長確認。"},
+  {d:"12/5",w:"六",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在：練習場教學建議由合治負責（請鉢卿事先教他一套固定說法），歐愷一人負責兩場換電池。攤位人選待理事長確認。"},
+  {d:"12/6",w:"日",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在：練習場教學建議由合治負責，歐愷一人負責兩場換電池。攤位人選待理事長確認。"},
   {d:"12/8",w:"二",time:"08:00–15:30（全天）",ses:"場次8、9（上午）、場次10 13:30–15:00",r:wd("家怡","澔平")},
   {d:"12/9",w:"三",time:"08:00–12:00；13:00–17:00 撤展",ses:"場次11、12",r:wd("金瑩","玫昉"),note:"下午撤展由炳富、歐愷清點打包，金瑩（到 14:00）、玫昉協助搬運。"}
 ];
@@ -333,41 +332,44 @@ function addPerson(role,name,slot){
 const kids=[];
 const kidColors=['#ffd43b','#ffd43b','#ffd43b','#4dabf7','#4dabf7','#4dabf7'];
 const hairs=['#343a40','#5c3c1d','#343a40','#7a4a24','#343a40','#5c3c1d'];
-for(let i=0;i<12;i++){
+for(let i=0;i<24;i++){
   const k=makeChibi(kidColors[i%6],0.72,hairs[i%6]); k.userData.kid=i; scene.add(k); kids.push(k);
 }
 
 /* ---------- 目標位置 ---------- */
 const tmpV=new THREE.Vector3();
 function local(obj,x,z){tmpV.set(x,0,z);obj.localToWorld(tmpV);return tmpV.clone();}
-let active='A';
-function standby(){return active==='A'?'B':'A';}
+const gap=()=>new THREE.Vector3((objs.A.position.x+objs.B.position.x)/2,0,(objs.A.position.z+objs.B.position.z)/2);
 function targetOf(p){
   const role=p.userData.role, s=p.userData.slot;
-  const C=objs[active], S=objs[standby()];
   switch(role){
-    case 'teach': return local(objs.wait,2.4,0.1);
-    case 'ref': return new THREE.Vector3((objs.A.position.x+objs.B.position.x)/2,0,(objs.A.position.z+objs.B.position.z)/2);
-    case 'goal': return s===0?local(C,-1.1,-3.3):local(C,1.1,3.35);
-    case 'tech': return s===0?local(S,0.9,3.35):local(objs.chg,0.6,0.6);
+    case 'ref': {const g=gap();g.z+=0.6;return g;}
+    case 'teach': return new THREE.Vector3(objs.A.position.x+1.0,0,objs.pilot.position.z+0.95);
+    case 'goal': return s===0?local(objs.B,-1.1,-3.3):local(objs.B,1.1,3.35);
+    case 'tech': {if(s===0){const g=gap();g.z+=3.4;return g;} return local(objs.chg,0.6,0.6);}
     case 'reg': return local(objs.reg,0,0.35);
     case 'booth': {const [x,z]=PL(14.6,-7.2);return new THREE.Vector3(x,0,z);}
   }
   return new THREE.Vector3();
 }
+// 選手動線：0 等候 → 1 A 練習 → 2 B 正式比賽 → 3 離場
+let cycle=0;
+const EXIT=(()=>{const [x,z]=PL(7.3,14.8);return new THREE.Vector3(x,0,z);})();
+const QSTART=(()=>{const [x,z]=PL(12.2,-6.5);return new THREE.Vector3(x,0,z);})();
+function kidStage(k){return (Math.floor(k.userData.kid/6)+cycle)%4;}
 function kidTarget(k){
-  const i=k.userData.kid;
-  if(i<6){ const C=objs[active]; const P=objs.pilot; return new THREE.Vector3(C.position.x-1.2+(i%3)*1.2, 0, P.position.z+(i<3?-0.22:0.28)); }
-  const c=i-6; return local(objs.wait,-1.5+c*0.6,0);
+  const i=k.userData.kid%6, st=kidStage(k);
+  if(st===0) return local(objs.wait,-1.5+i*0.6,0);
+  if(st===1||st===2){const C=st===1?objs.A:objs.B; return new THREE.Vector3(C.position.x-1.2+(i%3)*1.2,0,objs.pilot.position.z+(i<3?-0.22:0.28));}
+  return new THREE.Vector3(EXIT.x-1+(i%3)*0.8,0,EXIT.z+(i<3?0:0.7));
 }
 function faceTarget(p){
-  if(p.userData.kid!==undefined && p.userData.kid<6) return objs[active].position;
-  if(p.userData.kid!==undefined) return objs.reg.position;
+  if(p.userData.kid!==undefined){const st=kidStage(p); return st===1?objs.A.position:st===2?objs.B.position:st===0?objs.reg.position:EXIT;}
   const r=p.userData.role;
-  if(r==='tech'&&p.userData.slot===0) return objs[standby()].position;
-  if(r==='tech') return objs.chg.position;
-  if(r==='reg'||r==='teach') return objs.wait.position;
-  return objs[active].position;
+  if(r==='teach') return objs.A.position;
+  if(r==='tech'&&p.userData.slot===1) return objs.chg.position;
+  if(r==='reg') return objs.wait.position;
+  return objs.B.position;
 }
 
 /* ---------- 每日切換 ---------- */
@@ -435,7 +437,6 @@ addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')rotateSel();});
 
 /* ---------- 按鈕 ---------- */
 let playing=true;
-document.getElementById('bSwap').onclick=()=>{active=standby();lastSwap=clock.elapsedTime;};
 document.getElementById('bRot').onclick=rotateSel;
 let editSnapshot=null;
 function setEdit(on){
@@ -463,7 +464,7 @@ document.getElementById('bTop').onclick=viewTop;
 document.getElementById('bView').onclick=viewEntrance;
 
 /* ---------- 動畫 ---------- */
-const clock=new THREE.Clock(); let lastSwap=0; const SWAP=16;
+const clock=new THREE.Clock(); let lastSwap=0; const SWAP=20;
 function stepWalker(p,t,dt,target,face){
   const ud=p.userData; const dx=target.x-p.position.x, dz=target.z-p.position.z, dist=Math.hypot(dx,dz);
   const speed=ud.kid!==undefined?1.5:1.7;
@@ -490,23 +491,22 @@ addEventListener('resize',resize);
 function loop(){
   requestAnimationFrame(loop);
   const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
-  if(playing && t-lastSwap>SWAP){active=standby();lastSwap=t;}
+  if(playing && t-lastSwap>SWAP){cycle++;lastSwap=t; kids.forEach(k=>{if(kidStage(k)===0) k.position.copy(QSTART);});}
   if(playing){
     people.forEach(p=>stepWalker(p,t,dt,targetOf(p),faceTarget(p)));
     kids.forEach(k=>stepWalker(k,t,dt,kidTarget(k),faceTarget(k)));
   }
   ['A','B'].forEach(k=>{
-    const o=objs[k], on=k===active;
+    const o=objs[k];
     o.userData.balls.forEach((b,i)=>{
-      if(on && playing){ b.position.set(Math.sin(t*1.3+i*1.7)*0.9, 1.2+Math.sin(t*2.1+i)*0.6, Math.cos(t*0.9+i*2.1)*2.2); }
-      else if(on){} else { b.position.set(-0.9+i*0.6,0.3,-0.5); }
+      if(playing){ b.position.set(Math.sin(t*1.3+i*1.7+(k==='A'?0:2))*0.9, 1.2+Math.sin(t*2.1+i)*0.6, Math.cos(t*0.9+i*2.1)*2.2); }
     });
     {const r=o.rotation.y; o.userData.label.position.set(-3.3*Math.sin(r),3.4,3.3*Math.cos(r));}
-    o.userData.label.element.textContent=(k==='A'?'A 場':'B 場')+(on?(MOBILE?' 比賽中':'（比賽中）'):(MOBILE?' 備場':'（備場：換電池・散熱）'));
-    o.userData.label.element.style.background=on?'#e7f0fa':'rgba(255,255,255,.85)';
+    o.userData.label.element.textContent=k==='A'?(MOBILE?'A 練習場':'A 場・練習場'):(MOBILE?'B 競賽場':'B 場・正式競賽');
+    o.userData.label.element.style.background=k==='B'?'#e7f0fa':'#f3f0ff';
   });
   if(selected){selRing.position.x=selected.position.x;selRing.position.z=selected.position.z;}
-  document.getElementById('status').textContent=`${PLAN[dayIdx].d} · ${active} 場比賽中 · ${playing?Math.max(0,Math.ceil(SWAP-(t-lastSwap)))+' 秒後換場':'已暫停'}`;
+  document.getElementById('status').textContent=`${PLAN[dayIdx].d} · 等候 → A 練習 → B 比賽 · ${playing?Math.max(0,Math.ceil(SWAP-(t-lastSwap)))+' 秒後下一組前進':'已暫停'}`;
   controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
 }
 let showCtx=false;
