@@ -88,8 +88,8 @@
   <button class="tool" id="bPlay" type="button">⏸ 暫停走動</button>
   <button class="tool" id="bReset" type="button" style="display:none">↺ 重設配置</button>
   <button class="tool" id="bCtx" type="button">顯示周邊</button>
-  <button class="tool" id="bTop" type="button">俯視</button>
-  <button class="tool" id="bView" type="button">入口視角</button>
+  <button class="tool" id="bTop" type="button">俯視（同平面圖）</button>
+  <button class="tool" id="bView" type="button">我們的場地</button>
 </div>
 <main>
   <div id="stage">
@@ -147,7 +147,7 @@ stage.appendChild(labelR.domElement);
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#ece6dc');
 const camera=new THREE.PerspectiveCamera(42,1,0.1,300);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=6; controls.maxDistance=70;
+controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=6; controls.maxDistance=120;
 scene.add(new THREE.HemisphereLight(0xfff8ee,0x8a7a66,1.15));
 const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(6,18,10); scene.add(sun);
 const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
@@ -235,8 +235,16 @@ queue([[12.2,-6.8],[12.2,-0.9],[8.7,1.15],[4.9,1.15],[4.9,1.9]]);
 queue([[1.0,10.45],[9.4,10.45]],'#f783ac',true);
 ctxLabels.push(tag('排隊動線','#e64980',10.6,0.6,0.2));
 
-function viewEntrance(){const [cx,cz]=PL(4.9,5.8);if(MOBILE){camera.position.set(cx+2.5,17,cz+12);controls.target.set(cx+0.3,0,cz+0.6);}else{camera.position.set(cx+8,19,cz+19);controls.target.set(cx+2,0,cz+0.5);}controls.update();}
-function viewTop(){const [cx,cz]=PL(11.4,4.1);camera.position.set(cx+0.01,44,cz+1);controls.target.set(cx,0,cz);controls.update();}
+function viewEntrance(){const [cx,cz]=PL(4.9,5.8);if(MOBILE){snapView(new THREE.Vector3(cx+2.5,17,cz+12),new THREE.Vector3(cx+0.3,0,cz+0.6));}else{snapView(new THREE.Vector3(cx+8,19,cz+19),new THREE.Vector3(cx+2,0,cz+0.5));}}
+function snapView(pos,tgt){controls.enableDamping=false;controls.update();camera.position.copy(pos);controls.target.copy(tgt);camera.up.set(0,1,0);controls.update();controls.enableDamping=true;}
+function viewTop(){
+  // 跟主辦方平面圖同方向：入口在上、出口在下
+  const x0=-3.7,x1=26.5,y0=-7.74,y1=15.9;
+  const [cx,cz]=PL((x0+x1)/2,(y0+y1)/2);
+  const vf=THREE.MathUtils.degToRad(camera.fov/2), hf=Math.atan(Math.tan(vf)*camera.aspect);
+  const h=Math.max(((x1-x0)/2)/Math.tan(hf),((y1-y0)/2)/Math.tan(vf))*1.06;
+  snapView(new THREE.Vector3(cx,h,cz+0.001),new THREE.Vector3(cx,0,cz));
+}
 if(new URLSearchParams(location.search).get('view')==='top') setTimeout(()=>viewTop(),0); viewEntrance();
 
 /* ---------- 可拖拉物件 ---------- */
