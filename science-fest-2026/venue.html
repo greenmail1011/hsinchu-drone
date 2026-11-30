@@ -106,8 +106,8 @@
     <div id="roles"></div>
     <div class="note" id="dayNote" style="display:none"></div>
     <div class="tip">
-      A 場是練習場、B 場是正式競賽場：選手從排隊等候 → A 場練習試飛 → B 場正式比賽 → 從出口離場。<br>
-      依主辦方「風LIVEHOUSE 平面配置圖」繪製：綠色區（約 8.1×6.9 m）是我們的範圍，兩座 3×6 m 球籠並排、中間 1.2 m；其他攤位僅供參考位置。充電區依主辦方 9/22 說明放在大廳右側不開放民眾的區域；那裡離球籠約 17 m，若左側「彈性後場區」可用會更近。選手操作區在綠色區外側。這兩點請和主辦方確認。<br>
+      A 場是練習場、B 場是正式競賽場。每座球籠一半紅、一半藍：紅隊站北端操作區、藍隊站南端操作區。選手動線：入口 → 東北角報到 → 東側排隊 → A 場練習 → B 場比賽 → 南側出口。<br>
+      依主辦方「風LIVEHOUSE 平面配置圖」繪製：綠色區（約 8.1×6.9 m）是我們的範圍，兩座 3×6 m 球籠並排、中間 1.2 m；其他攤位僅供參考位置。充電區依主辦方 9/22 說明放在大廳右側不開放民眾的區域；那裡離球籠約 17 m，若左側「彈性後場區」可用會更近。紅、藍隊操作區分別在綠色區北、南兩側外面約 1 m，報到與排隊在綠色區東側；這些位置請和主辦方確認。<br>
       你拖拉後的配置只存在這台裝置的瀏覽器裡，按「重設配置」可還原。
     </div>
   </aside>
@@ -122,7 +122,7 @@ import { CSS2DRenderer, CSS2DObject } from './vendor/CSS2DRenderer.js';
 const ROLE={
   ref:{t:"主裁判（競賽場）",c:"#0b5cad",d:"B 場正式比賽：主持比賽、判分、計時"},
   teach:{t:"教學（練習場）",c:"#7048e8",d:"A 場練習：操作教學、安全說明、帶選手試飛"},
-  goal:{t:"球門裁判",c:"#2b8a3e",d:"B 場兩端：看球是否穿過球門、舉手示意"},
+  goal:{t:"球門裁判",c:"#2b8a3e",d:"B 場紅、藍兩端球門：看球是否穿過、舉手示意"},
   tech:{t:"技術・換電池",c:"#e8590c",d:"兩場換電池、故障排除；往返充電區"},
   reg:{t:"報到・器材",c:"#1098ad",d:"核對人數、6 人一組、發收遙控器與護目鏡"},
   booth:{t:"戶外攤位",c:"#868e96",d:"科學市集攤位（週末）"}
@@ -234,9 +234,9 @@ function queue(points,color='#e64980',ctx=false){
   cone.rotation.x=Math.PI/2; cone.rotation.z=-Math.atan2(ex-px,ez-pz)+Math.PI; cone.rotation.order='YXZ';
   cone.rotation.set(Math.PI/2,0,0); const dir=new THREE.Vector3(ex-px,0,ez-pz).normalize(); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir); scene.add(cone); if(ctx) ctxMeshes.push(cone);
 }
-queue([[12.2,-6.8],[12.2,-0.9],[8.7,1.15],[4.9,1.15],[4.9,1.9]]);
+queue([[12.2,-6.8],[12.2,-0.9],[10.3,0.35]]);
 queue([[1.0,10.45],[9.4,10.45]],'#f783ac',true);
-ctxLabels.push(tag('排隊動線','#e64980',10.6,0.6,0.2));
+ctxLabels.push(tag('排隊動線','#e64980',12.9,-2.0,0.2));
 
 function viewEntrance(){const [cx,cz]=PL(4.9,5.8);if(MOBILE){snapView(new THREE.Vector3(cx+2.5,17,cz+12),new THREE.Vector3(cx+0.3,0,cz+0.6));}else{snapView(new THREE.Vector3(cx+8,19,cz+19),new THREE.Vector3(cx+2,0,cz+0.5));}}
 function snapView(pos,tgt){controls.enableDamping=false;controls.update();camera.position.copy(pos);controls.target.copy(tgt);camera.up.set(0,1,0);controls.update();controls.enableDamping=true;}
@@ -252,24 +252,29 @@ if(new URLSearchParams(location.search).get('view')==='top') setTimeout(()=>view
 
 /* ---------- 可拖拉物件 ---------- */
 const draggables=[];
-function makeCage(name,frameColor){
+function makeCage(name){
   const g=new THREE.Group(); g.userData={type:'cage',name,w:3,d:6};
   const W=3,D=6,H=3,R=0.15;
   const turf=new THREE.Mesh(new THREE.BoxGeometry(W,0.08,D),M('#37b24d')); turf.position.y=0.05; g.add(turf);
-  const tube=M(frameColor);
-  const add=(geo,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,tube);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;g.add(m);};
-  const vt=new THREE.CylinderGeometry(R,R,H,10), lx=new THREE.CylinderGeometry(R,R,W,10), lz=new THREE.CylinderGeometry(R,R,D,10);
-  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>add(vt,a*W/2,H/2,b*D/2));
-  [0.15,H].forEach(y=>{[-1,1].forEach(b=>add(lx,0,y,b*D/2,0,Math.PI/2));[-1,1].forEach(a=>add(lz,a*W/2,y,0,Math.PI/2,0));});
+  const RED=M('#e03131'), BLUE=M('#1c7ed6');
+  const add=(geo,mat,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;g.add(m);};
+  const vt=new THREE.CylinderGeometry(R,R,H,10), lx=new THREE.CylinderGeometry(R,R,W,10), half=new THREE.CylinderGeometry(R,R,D/2,10);
+  [-1,1].forEach(a=>{add(vt,RED,a*W/2,H/2,-D/2);add(vt,BLUE,a*W/2,H/2,D/2);});
+  [0.15,H].forEach(y=>{
+    add(lx,RED,0,y,-D/2,0,Math.PI/2); add(lx,BLUE,0,y,D/2,0,Math.PI/2);
+    [-1,1].forEach(a=>{add(half,RED,a*W/2,y,-D/4,Math.PI/2,0); add(half,BLUE,a*W/2,y,D/4,Math.PI/2,0);});
+  });
+  // 中線
+  const mid=new THREE.Mesh(new THREE.BoxGeometry(W,0.02,0.08),M('#ffffff')); mid.position.set(0,0.1,0); g.add(mid);
   const net=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),new THREE.MeshBasicMaterial({color:'#1d2433',transparent:true,opacity:.07,depthWrite:false}));
   net.position.y=H/2; g.add(net);
   const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,D,3,3,6)),new THREE.LineBasicMaterial({color:'#1d2433',transparent:true,opacity:.18}));
   edges.position.y=H/2; g.add(edges);
   [-1,1].forEach(b=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.07,10,28),M('#f06595'));ring.position.set(0,1.7,b*(D/2-0.15));g.add(ring);});
   g.userData.balls=[];
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     const b=new THREE.Group();
-    b.add(new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10),new THREE.MeshLambertMaterial({color:i<2?'#ffd43b':'#4dabf7',transparent:true,opacity:.85})));
+    b.add(new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10),new THREE.MeshLambertMaterial({color:i<3?'#ff6b6b':'#4dabf7',transparent:true,opacity:.9})));
     b.position.set(0,0.4,0); g.add(b); g.userData.balls.push(b);
   }
   g.userData.label=zoneLabel(name,'#0b5cad',g,3.6);
@@ -284,30 +289,31 @@ function makeZone(name,w,d,color,opts={}){
   if(opts.table){const t=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.75,0.6),M('#868e96'));t.position.set(0,0.4,opts.table);g.add(t);}
   if(opts.batt){const t=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.75,0.8),M('#868e96'));t.position.set(0,0.38,-0.7);g.add(t);
     for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.16,0.22),M('#fd7e14'));b.position.set(-0.8+i*0.4,0.84,-0.7);g.add(b);}}
-  const zl=zoneLabel(name,color,g,0.4); if(opts.side) zl.position.x=w/2+1.4; g.userData.label=zl;
+  const zl=zoneLabel(name,color,g,0.4); if(opts.side) zl.position.x=-(w/2+1.0); g.userData.label=zl;
   return g;
 }
 const at=(x,y)=>{const [cx,cz]=PL(x,y);return {x:cx,z:cz,r:0};};
 const DEFAULT={
   A:at(2.81,5.49), B:at(7.03,5.49),
-  reg:at(3.2,1.1), wait:at(6.8,1.1), chg:at(24.9,8.4), pilot:at(4.92,9.6)
+  reg:at(10.3,1.0), wait:at(10.3,4.45), chg:at(24.9,8.4), pilotN:at(4.92,1.55), pilotS:at(4.92,9.5)
 };
 const objs={
-  A:makeCage('A 場','#1c7ed6'),
-  B:makeCage('B 場','#e03131'),
-  reg:makeZone('報到・器材',2.6,1.6,'#1098ad',{table:-0.3}),
-  wait:makeZone('排隊等候',3.6,1.2,'#e64980'),
+  A:makeCage('A 場'),
+  B:makeCage('B 場'),
+  reg:makeZone('報到・器材',2.4,1.3,'#1098ad',{table:-0.2}),
+  wait:makeZone('排隊等候',1.0,3.8,'#e64980'),
   chg:makeZone('充電・技術（不開放區）',3.0,4.2,'#e8590c',{batt:true}),
-  pilot:makeZone('選手操作區',8.0,1.0,'#f06595',{side:true})
+  pilotN:makeZone('紅隊操作區',8.0,0.9,'#e03131',{side:true}),
+  pilotS:makeZone('藍隊操作區',8.0,0.9,'#1c7ed6',{side:true})
 };
 Object.entries(objs).forEach(([k,o])=>{o.userData.key=k;scene.add(o);draggables.push(o);});
 let layout;
 function loadLayout(){
   layout=JSON.parse(JSON.stringify(DEFAULT));
-  try{const s=localStorage.getItem('sf26-venue-layout-v3'); if(s){const v=JSON.parse(s); Object.keys(layout).forEach(k=>{if(v[k])layout[k]=v[k];});}}catch(e){}
+  try{const s=localStorage.getItem('sf26-venue-layout-v4'); if(s){const v=JSON.parse(s); Object.keys(layout).forEach(k=>{if(v[k])layout[k]=v[k];});}}catch(e){}
   applyLayout();
 }
-function saveLayout(){try{localStorage.setItem('sf26-venue-layout-v3',JSON.stringify(layout));}catch(e){}}
+function saveLayout(){try{localStorage.setItem('sf26-venue-layout-v4',JSON.stringify(layout));}catch(e){}}
 function applyLayout(){Object.entries(objs).forEach(([k,o])=>{o.position.set(layout[k].x,0,layout[k].z);o.rotation.y=layout[k].r;});}
 
 /* ---------- Q 版人物 ---------- */
@@ -341,7 +347,7 @@ function addPerson(role,name,slot){
 }
 // 小朋友（選手）
 const kids=[];
-const kidColors=['#ffd43b','#ffd43b','#ffd43b','#4dabf7','#4dabf7','#4dabf7'];
+const kidColors=['#ff6b6b','#ff6b6b','#ff6b6b','#4dabf7','#4dabf7','#4dabf7'];
 const hairs=['#343a40','#5c3c1d','#343a40','#7a4a24','#343a40','#5c3c1d'];
 for(let i=0;i<24;i++){
   const k=makeChibi(kidColors[i%6],0.72,hairs[i%6]); k.userData.kid=i; scene.add(k); kids.push(k);
@@ -355,9 +361,9 @@ function targetOf(p){
   const role=p.userData.role, s=p.userData.slot;
   switch(role){
     case 'ref': {const g=gap();g.z+=0.6;return g;}
-    case 'teach': return new THREE.Vector3(objs.A.position.x+1.0,0,objs.pilot.position.z+0.95);
-    case 'goal': return s===0?local(objs.B,-1.1,-3.4):local(objs.B,1.1,3.4);
-    case 'tech': {if(s===0){const g=gap();g.z+=3.4;return g;} return local(objs.chg,0.6,0.6);}
+    case 'teach': return new THREE.Vector3(objs.A.position.x-2.3,0,objs.A.position.z);
+    case 'goal': return new THREE.Vector3(objs.B.position.x+2.2,0,objs.B.position.z+(s===0?-2.6:2.6));
+    case 'tech': {if(s===0){const g=gap();g.z+=3.25;return g;} return local(objs.chg,0.6,0.6);}
     case 'reg': return local(objs.reg,0,0.35);
     case 'booth': {const [x,z]=PL(14.6,-7.2);return new THREE.Vector3(x,0,z);}
   }
@@ -370,8 +376,8 @@ const QSTART=(()=>{const [x,z]=PL(12.2,-6.5);return new THREE.Vector3(x,0,z);})(
 function kidStage(k){return (Math.floor(k.userData.kid/6)+cycle)%4;}
 function kidTarget(k){
   const i=k.userData.kid%6, st=kidStage(k);
-  if(st===0) return local(objs.wait,-1.5+i*0.6,0);
-  if(st===1||st===2){const C=st===1?objs.A:objs.B; return new THREE.Vector3(C.position.x-1.2+(i%3)*1.2,0,objs.pilot.position.z+(i<3?-0.22:0.28));}
+  if(st===0) return local(objs.wait,0,-1.6+i*0.62);
+  if(st===1||st===2){const C=st===1?objs.A:objs.B; const P=i<3?objs.pilotN:objs.pilotS; return new THREE.Vector3(C.position.x-1.0+(i%3)*1.0,0,P.position.z);}
   return new THREE.Vector3(EXIT.x-1+(i%3)*0.8,0,EXIT.z+(i<3?0:0.7));
 }
 function faceTarget(p){
@@ -457,7 +463,7 @@ function setEdit(on){
   document.getElementById('bRot').style.display=on?'':'none';
   document.getElementById('bReset').style.display=on?'':'none';
   const h=document.getElementById('hint');
-  h.textContent=on?'編輯中：拖拉球籠、報到、等候、充電、選手操作區 · 選取後可旋轉 · 完成後按「✓ 完成」':'滑鼠移到灰色區域可看清楚 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」';
+  h.textContent=on?'編輯中：拖拉球籠、報到、等候、充電、紅藍隊操作區 · 選取後可旋轉 · 完成後按「✓ 完成」':'滑鼠移到灰色區域可看清楚 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」';
   h.style.background=on?'rgba(232,89,12,.92)':'';
   h.style.display=on?'block':'';
   if(!on) select(null);
@@ -470,7 +476,7 @@ document.getElementById('bEdit').onclick=()=>{
   setEdit(false);
 };
 document.getElementById('bPlay').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ 暫停走動':'▶ 繼續走動';};
-document.getElementById('bReset').onclick=()=>{ if(!confirm('確定要把所有區域還原成預設位置嗎？')) return;try{localStorage.removeItem('sf26-venue-layout-v3');}catch(e){} layout=JSON.parse(JSON.stringify(DEFAULT)); applyLayout(); select(null);};
+document.getElementById('bReset').onclick=()=>{ if(!confirm('確定要把所有區域還原成預設位置嗎？')) return;try{localStorage.removeItem('sf26-venue-layout-v4');}catch(e){} layout=JSON.parse(JSON.stringify(DEFAULT)); applyLayout(); select(null);};
 document.getElementById('bTop').onclick=viewTop;
 document.getElementById('bView').onclick=viewEntrance;
 
@@ -545,7 +551,7 @@ function loop(){
   ['A','B'].forEach(k=>{
     const o=objs[k];
     o.userData.balls.forEach((b,i)=>{
-      if(playing){ b.position.set(Math.sin(t*1.3+i*1.7+(k==='A'?0:2))*0.9, 1.2+Math.sin(t*2.1+i)*0.6, Math.cos(t*0.9+i*2.1)*2.2); }
+      if(playing){ const sg=i<3?-1:1; b.position.set(Math.sin(t*1.3*Math.sqrt(SPEED)+i*1.7+(k==='A'?0:2))*1.0, 1.2+Math.sin(t*2.1+i)*0.6, sg*1.3+Math.cos(t*0.9*Math.sqrt(SPEED)+i*2.1)*1.3); }
     });
     {const r=o.rotation.y; o.userData.label.position.set(-3.3*Math.sin(r),3.4,3.3*Math.cos(r));}
     o.userData.label.element.textContent=k==='A'?(MOBILE?'A 練習場':'A 場・練習場'):(MOBILE?'B 競賽場':'B 場・正式競賽');
