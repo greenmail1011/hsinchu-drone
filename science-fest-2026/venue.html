@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>2026 新竹科學節｜無人機足球 每日場地分工</title>
+<link rel="icon" href="../favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f5f3ee;--ink:#1d2433;--mute:#667085;--line:#e4e0d6;--brand:#0b5cad;--ok:#2b8a3e;--accent:#e8590c}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  body{display:flex;flex-direction:column}
+  header{background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:900}
+  header a{color:#9fb8d6;font-size:13px;text-decoration:none;margin-left:auto}
+  .bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);align-items:center}
+  .bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+  .bar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+  .bar .tool{border-radius:8px}
+  .bar .tool.on{background:#fff1e6;color:var(--accent);border-color:var(--accent)}
+  main{flex:1;display:flex;min-height:0}
+  #stage{flex:1;position:relative;min-height:420px;overflow:hidden}
+  #stage canvas{display:block}
+  aside{width:300px;background:#fff;border-left:1px solid var(--line);overflow:auto;padding:12px 14px;font-size:13.5px}
+  aside h2{font-size:15px;margin:4px 0 8px}
+  .role{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#faf9f6;display:flex;gap:10px;align-items:flex-start}
+  .role i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:3px}
+  .role b{display:block}
+  .role .who{font-weight:700}
+  .role small{color:var(--mute)}
+  .tip{font-size:12.5px;color:var(--mute);line-height:1.6;margin-top:10px}
+  .note{background:#fff1e6;color:#9a3d06;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:8px 0;line-height:1.6}
+  .info{font-size:13px;line-height:1.7;margin-bottom:8px}
+  .lbl{font-family:"Noto Sans TC",sans-serif;pointer-events:none;text-align:center;transform:translateY(-6px)}
+  .lbl .card{background:#fff;border:2px solid var(--c);border-radius:8px;padding:1px 7px 2px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .lbl .r{font-size:10px;color:#667085;line-height:1.2}
+  .lbl .n{font-size:13px;font-weight:900;color:var(--c);line-height:1.25}
+  .zl{font-family:"Noto Sans TC",sans-serif;pointer-events:none;font-size:12px;font-weight:900;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.85);white-space:nowrap}
+  #hint{position:absolute;left:10px;bottom:10px;background:rgba(29,36,51,.85);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;pointer-events:none;max-width:70%}
+  #status{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);font-size:12.5px;padding:6px 10px;border-radius:8px;pointer-events:none}
+  #err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute)}
+  @media (max-width:820px){
+    main{flex-direction:column}
+    aside{width:auto;border-left:none;border-top:1px solid var(--line);max-height:40vh}
+    #stage{min-height:56vh}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <h1>無人機足球｜每日場地分工 3D</h1>
+  <a href="./">← 回工作總覽</a>
+</header>
+<div class="bar" id="days"></div>
+<div class="bar">
+  <button class="tool" id="bSwap" type="button">⇄ 切換比賽場</button>
+  <button class="tool" id="bRot" type="button">⟳ 旋轉選取物</button>
+  <button class="tool" id="bPlay" type="button">⏸ 暫停走動</button>
+  <button class="tool" id="bReset" type="button">↺ 重設配置</button>
+  <button class="tool" id="bTop" type="button">俯視</button>
+  <button class="tool" id="bView" type="button">入口視角</button>
+</div>
+<main>
+  <div id="stage">
+    <div id="status"></div>
+    <div id="hint">拖拉球籠、報到、等候、充電、選手操作區可重新擺放 · 空白處拖曳旋轉視角 · 滾輪／雙指縮放</div>
+    <div id="err">這個瀏覽器無法顯示 3D（需要 WebGL）。請改用電腦版 Chrome 開啟。</div>
+  </div>
+  <aside>
+    <h2 id="dayTitle"></h2>
+    <div class="info" id="dayInfo"></div>
+    <div id="roles"></div>
+    <div class="note" id="dayNote" style="display:none"></div>
+    <div class="tip">
+      A、B 兩場輪流開打：一場比賽時，另一場換電池、散熱；裁判組會走到比賽中的場地。<br>
+      依主辦方「風LIVEHOUSE 平面配置圖」繪製：綠色區（約 8.1×6.9 m）是我們的範圍，兩座 3×6 m 球籠並排、中間 1.2 m；其他攤位僅供參考位置。充電區依主辦方 9/22 說明放在大廳右側不開放民眾的區域；那裡離球籠約 17 m，若左側「彈性後場區」可用會更近。選手操作區在綠色區外側。這兩點請和主辦方確認。<br>
+      你拖拉後的配置只存在這台裝置的瀏覽器裡，按「重設配置」可還原。
+    </div>
+  </aside>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from './vendor/CSS2DRenderer.js';
+
+/* ---------- 每日資料 ---------- */
+const ROLE={
+  cmd:{t:"總指揮",c:"#0b5cad",d:"控場、安排場次輪替、對主辦與館方"},
+  ref:{t:"主裁判",c:"#7048e8",d:"操作教學、主持比賽、判分"},
+  goal:{t:"球門裁判",c:"#2b8a3e",d:"看球是否穿過球門、舉手示意"},
+  tech:{t:"技術・換電池",c:"#e8590c",d:"開機配對、故障排除；備場換電池、散熱"},
+  reg:{t:"報到・器材",c:"#1098ad",d:"核對人數、6 人一組、發收遙控器與護目鏡"},
+  booth:{t:"戶外攤位",c:"#868e96",d:"科學市集攤位（週末）"}
+};
+const wd=(g1,g2)=>({cmd:["炳富"],ref:["鉢卿"],goal:[g1,g2],tech:["歐愷"],reg:["炳富兼"]});
+const WE={cmd:["炳富"],ref:["炳富兼"],goal:["柏宏","湘昀"],tech:["歐愷","合治"],reg:["廷宇"],booth:["待確認"]};
+const PLAN=[
+  {d:"12/2",w:"三",time:"08:00–12:00（半天）",ses:"場次1 08:30–10:00、場次2 10:20–11:50",r:wd("家怡","澔平")},
+  {d:"12/3",w:"四",time:"08:00–15:30（全天）",ses:"場次3、4（上午）、場次5 13:30–15:00",r:{cmd:["炳富"],ref:["鉢卿"],goal:["澔平","玫昉"],tech:["歐愷（上午）","家怡（下午）"],reg:["炳富兼"]},note:"歐愷只到上午；下午由家怡換電池、炳富看技術。開場前請歐愷把電池順序貼在充電區。"},
+  {d:"12/4",w:"五",time:"08:00–12:00（半天）",ses:"場次6、7",r:wd("家怡","澔平")},
+  {d:"12/5",w:"六",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，主裁判由炳富擔任，報到交給廷宇。攤位人選待理事長確認。"},
+  {d:"12/6",w:"日",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，主裁判由炳富擔任，報到交給廷宇。攤位人選待理事長確認。"},
+  {d:"12/8",w:"二",time:"08:00–15:30（全天）",ses:"場次8、9（上午）、場次10 13:30–15:00",r:wd("家怡","澔平")},
+  {d:"12/9",w:"三",time:"08:00–12:00；13:00–17:00 撤展",ses:"場次11、12",r:wd("金瑩","玫昉"),note:"下午撤展由炳富指揮、歐愷清點打包，金瑩（到 14:00）、玫昉協助搬運。"}
+];
+
+/* ---------- 基本場景（依「風LIVEHOUSE 平面配置圖」，單位公尺） ---------- */
+const stage=document.getElementById('stage');
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ document.getElementById('err').style.display='flex'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.appendChild(renderer.domElement);
+const labelR=new CSS2DRenderer(); labelR.domElement.style.position='absolute'; labelR.domElement.style.top='0'; labelR.domElement.style.pointerEvents='none';
+stage.appendChild(labelR.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#ece6dc');
+const camera=new THREE.PerspectiveCamera(42,1,0.1,300);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=6; controls.maxDistance=70;
+scene.add(new THREE.HemisphereLight(0xfff8ee,0x8a7a66,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(6,18,10); scene.add(sun);
+const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
+
+// 平面圖座標 → 3D：大廳左上角為 (0,0)，x 向右、y 向下（往出口）
+const OXm=11.53, OYm=6.2;
+const PL=(x,y)=>[x-OXm,y-OYm];
+const HALL={x0:0,x1:23.06,y0:0,y1:12.4};
+
+function flat(x0,y0,x1,y1,color,h=0.02,opts={}){
+  const [cx,cz]=PL((x0+x1)/2,(y0+y1)/2);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),h,Math.abs(y1-y0)),M(color,opts));
+  m.position.set(cx,h/2,cz); scene.add(m); return m;
+}
+function zoneLabel(text,color,obj,y=0.3){
+  const el=document.createElement('div'); el.className='zl'; el.textContent=text; el.style.color=color; el.style.border=`1.5px solid ${color}`;
+  const l=new CSS2DObject(el); l.position.set(0,y,0); obj.add(l); return l;
+}
+function tag(text,color,x,y,h=0.4){const g=new THREE.Group();const [cx,cz]=PL(x,y);g.position.set(cx,0,cz);scene.add(g);return zoneLabel(text,color,g,h);}
+
+// 地板
+flat(0,0,23.06,12.4,'#dcc6a2');                 // 主展廳
+flat(4.13,-7.74,23.06,0,'#e9e2d4');             // 入口大廳
+flat(-3.7,3.74,0,8.47,'#f1ede4');               // 彈性後場區
+flat(4.13,12.4,11.7,15.9,'#e9e2d4');            // 出口通道
+flat(23.3,4.53,26.5,15.9,'#fff4e6');            // 右側不開放區（主辦：充電可放這裡）
+flat(23.3,-7.74,26.5,4.53,'#c9c4ba',0.25);
+tag('右側不開放民眾區','#e8590c',24.9,14.9,0.3);
+flat(-3.7,0,0,3.74,'#c9c4ba',0.25); tag('廁所・藝人休息室','#667085',-1.85,1.9,0.5);
+flat(-3.7,8.47,0,12.4,'#c9c4ba',0.25); tag('樓梯・廁所','#667085',-1.85,10.4,0.5);
+flat(-3.7,12.4,4.13,15.9,'#c9c4ba',0.25); tag('辦公室','#667085',0.2,14.1,0.5);
+flat(-3.7,-7.74,4.13,0,'#c9c4ba',0.25); tag('廁所','#667085',0.2,-3.9,0.5);
+// 地面排水溝（照片中央）
+{const m=new THREE.Mesh(new THREE.BoxGeometry(23.06,0.02,0.3),M('#8d8a83'));const [cx,cz]=PL(11.53,6.2);m.position.set(cx,0.025,cz);scene.add(m);}
+// 外牆（半透明）
+const wallM=M('#cfa86a',{transparent:true,opacity:.22,side:THREE.DoubleSide});
+function wall(x0,y0,x1,y1,h=4){const [ax,az]=PL(x0,y0),[bx,bz]=PL(x1,y1);const len=Math.hypot(bx-ax,bz-az);const w=new THREE.Mesh(new THREE.PlaneGeometry(len,h),wallM);w.position.set((ax+bx)/2,h/2,(az+bz)/2);w.rotation.y=-Math.atan2(bz-az,bx-ax);scene.add(w);}
+wall(23.06,-7.74,23.06,15.9); wall(26.5,-7.74,26.5,15.9,3); wall(-3.7,-7.74,-3.7,15.9,3); wall(4.13,-7.74,23.06,-7.74,3);
+// 白色鋼構柱
+[0.16,3.94,7.73,11.5,15.3,19.1,22.9].forEach(x=>[0,12.4].forEach(y=>{
+  const [cx,cz]=PL(x,y);
+  const col=new THREE.Mesh(new THREE.BoxGeometry(0.22,4.5,0.22),M('#ffffff',{transparent:true,opacity:.55})); col.position.set(cx,2.25,cz); scene.add(col);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6),M('#b8b4ab')); base.position.set(cx,0.3,cz); scene.add(base);
+}));
+// 出入口
+tag('↓ 入口（300 cm）','#e03131',13.4,-7.3,0.3);
+tag('↓ 出口','#e03131',7.3,15.4,0.3);
+tag('彈性後場區','#868e96',-1.85,6.1,0.4);
+
+// 其他攤位（主辦配置，不可拖拉）
+function booth(x0,y0,x1,y1,color,name,h=0.5){const m=flat(x0,y0,x1,y1,color,h,{transparent:true,opacity:.75});zoneLabel(name,color,m,h/2+0.5);return m;}
+booth(9.79,7.12,14.6,11.92,'#f59f00','機器狗出任務');
+booth(18.6,1.67,23.06,10.7,'#f06595','跑出科學力');
+booth(11.7,12.4,23.06,15.9,'#a9805b','軌道實驗室',0.3);
+booth(5.9,-7.74,10.2,-4.2,'#9775fa','科學閱讀區',0.3);
+booth(4.13,-3.6,8.6,0,'#9775fa','科學閱讀區',0.3);
+{const m=booth(16.4,-6.6,20.6,-2.4,'#3bc9db','建造火箭',0.3);m.rotation.y=Math.PI/4;}
+{const m=booth(12.6,-2.3,14.4,-0.2,'#4dabf7','空氣出招',0.4);m.rotation.y=-0.25;}
+// 我們的範圍（綠色區，含紅龍柱圍欄）
+const ZONE={x0:0.87,y0:2.04,x1:8.98,y1:8.95};
+{
+  flat(ZONE.x0,ZONE.y0,ZONE.x1,ZONE.y1,'#c0eb75',0.03,{transparent:true,opacity:.75});
+  const pts=[[ZONE.x0,ZONE.y0],[ZONE.x1,ZONE.y0],[ZONE.x1,ZONE.y1],[ZONE.x0,ZONE.y1],[ZONE.x0,ZONE.y0]].map(([x,y])=>{const [cx,cz]=PL(x,y);return new THREE.Vector3(cx,0.85,cz);});
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:'#c92a2a'})));
+  for(let i=0;i<4;i++){const [ax,ay]=[[ZONE.x0,ZONE.y0],[ZONE.x1,ZONE.y0],[ZONE.x1,ZONE.y1],[ZONE.x0,ZONE.y1]][i];
+    const [bx,by]=[[ZONE.x1,ZONE.y0],[ZONE.x1,ZONE.y1],[ZONE.x0,ZONE.y1],[ZONE.x0,ZONE.y0]][i];
+    const n=Math.round(Math.hypot(bx-ax,by-ay)/2);
+    for(let k=0;k<n;k++){const t=k/n;const [cx,cz]=PL(ax+(bx-ax)*t,ay+(by-ay)*t);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.12,0.95,8),M('#adb5bd'));p.position.set(cx,0.47,cz);scene.add(p);}
+  }
+  tag('無人機足球賽範圍 約 8.1×6.9 m','#5c940d',4.9,1.75,3.9);
+}
+// 排隊動線（粉紅虛線）
+function queue(points,color='#e64980'){
+  const v=points.map(([x,y])=>{const [cx,cz]=PL(x,y);return new THREE.Vector3(cx,0.06,cz);});
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineDashedMaterial({color,dashSize:0.5,gapSize:0.25,linewidth:2}));
+  l.computeLineDistances(); scene.add(l);
+  const [ex,ez]=[v[v.length-1].x,v[v.length-1].z],[px,pz]=[v[v.length-2].x,v[v.length-2].z];
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.5,10),M(color)); cone.position.set(ex,0.1,ez);
+  cone.rotation.x=Math.PI/2; cone.rotation.z=-Math.atan2(ex-px,ez-pz)+Math.PI; cone.rotation.order='YXZ';
+  cone.rotation.set(Math.PI/2,0,0); const dir=new THREE.Vector3(ex-px,0,ez-pz).normalize(); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir); scene.add(cone);
+}
+queue([[12.2,-6.8],[12.2,-0.9],[8.7,1.15],[4.9,1.15],[4.9,1.9]]);
+queue([[1.0,10.45],[9.4,10.45]],'#f783ac');
+tag('排隊動線','#e64980',10.6,0.6,0.2);
+
+function viewEntrance(){const [cx,cz]=PL(4.9,5.5);camera.position.set(cx+8,19,cz+19);controls.target.set(cx+2,0,cz+0.5);controls.update();}
+function viewTop(){const [cx,cz]=PL(11.4,4.1);camera.position.set(cx+0.01,44,cz+1);controls.target.set(cx,0,cz);controls.update();}
+if(new URLSearchParams(location.search).get('view')==='top') setTimeout(()=>viewTop(),0); viewEntrance();
+
+/* ---------- 可拖拉物件 ---------- */
+const draggables=[];
+function makeCage(name,frameColor){
+  const g=new THREE.Group(); g.userData={type:'cage',name,w:3,d:6};
+  const W=3,D=6,H=3,R=0.15;
+  const turf=new THREE.Mesh(new THREE.BoxGeometry(W,0.08,D),M('#37b24d')); turf.position.y=0.05; g.add(turf);
+  const tube=M(frameColor);
+  const add=(geo,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,tube);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;g.add(m);};
+  const vt=new THREE.CylinderGeometry(R,R,H,10), lx=new THREE.CylinderGeometry(R,R,W,10), lz=new THREE.CylinderGeometry(R,R,D,10);
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>add(vt,a*W/2,H/2,b*D/2));
+  [0.15,H].forEach(y=>{[-1,1].forEach(b=>add(lx,0,y,b*D/2,0,Math.PI/2));[-1,1].forEach(a=>add(lz,a*W/2,y,0,Math.PI/2,0));});
+  const net=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),new THREE.MeshBasicMaterial({color:'#1d2433',transparent:true,opacity:.07,depthWrite:false}));
+  net.position.y=H/2; g.add(net);
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,D,3,3,6)),new THREE.LineBasicMaterial({color:'#1d2433',transparent:true,opacity:.18}));
+  edges.position.y=H/2; g.add(edges);
+  [-1,1].forEach(b=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.07,10,28),M('#f06595'));ring.position.set(0,1.7,b*(D/2-0.15));g.add(ring);});
+  g.userData.balls=[];
+  for(let i=0;i<4;i++){
+    const b=new THREE.Group();
+    b.add(new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10),new THREE.MeshLambertMaterial({color:i<2?'#ffd43b':'#4dabf7',transparent:true,opacity:.85})));
+    b.position.set(0,0.4,0); g.add(b); g.userData.balls.push(b);
+  }
+  g.userData.label=zoneLabel(name,'#0b5cad',g,3.6);
+  return g;
+}
+function makeZone(name,w,d,color,opts={}){
+  const g=new THREE.Group(); g.userData={type:'zone',name,w,d};
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.06,d),new THREE.MeshLambertMaterial({color,transparent:true,opacity:.55}));
+  m.position.y=0.04; g.add(m);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,0.06,d)),new THREE.LineBasicMaterial({color}));
+  e.position.y=0.04; g.add(e);
+  if(opts.table){const t=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.75,0.6),M('#868e96'));t.position.set(0,0.4,opts.table);g.add(t);}
+  if(opts.batt){const t=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.75,0.8),M('#868e96'));t.position.set(0,0.38,-0.7);g.add(t);
+    for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.16,0.22),M('#fd7e14'));b.position.set(-0.8+i*0.4,0.84,-0.7);g.add(b);}}
+  const zl=zoneLabel(name,color,g,0.4); if(opts.side) zl.position.x=w/2+1.4; g.userData.label=zl;
+  return g;
+}
+const at=(x,y)=>{const [cx,cz]=PL(x,y);return {x:cx,z:cz,r:0};};
+const DEFAULT={
+  A:at(2.81,5.49), B:at(7.03,5.49),
+  reg:at(3.2,1.1), wait:at(6.8,1.1), chg:at(24.9,8.4), pilot:at(4.92,9.6)
+};
+const objs={
+  A:makeCage('A 場','#1c7ed6'),
+  B:makeCage('B 場','#e03131'),
+  reg:makeZone('報到・器材',2.6,1.6,'#1098ad',{table:-0.3}),
+  wait:makeZone('排隊等候',3.6,1.2,'#e64980'),
+  chg:makeZone('充電・技術（不開放區）',3.0,4.2,'#e8590c',{batt:true}),
+  pilot:makeZone('選手操作區',8.0,1.0,'#f06595',{side:true})
+};
+Object.entries(objs).forEach(([k,o])=>{o.userData.key=k;scene.add(o);draggables.push(o);});
+let layout;
+function loadLayout(){
+  layout=JSON.parse(JSON.stringify(DEFAULT));
+  try{const s=localStorage.getItem('sf26-venue-layout-v3'); if(s){const v=JSON.parse(s); Object.keys(layout).forEach(k=>{if(v[k])layout[k]=v[k];});}}catch(e){}
+  applyLayout();
+}
+function saveLayout(){try{localStorage.setItem('sf26-venue-layout-v3',JSON.stringify(layout));}catch(e){}}
+function applyLayout(){Object.entries(objs).forEach(([k,o])=>{o.position.set(layout[k].x,0,layout[k].z);o.rotation.y=layout[k].r;});}
+
+/* ---------- Q 版人物 ---------- */
+const people=[];
+function makeChibi(color,scale=1,hair='#343a40'){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,0.55,14),M(color)); body.position.y=0.55; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.33,18,14),M('#ffe3c4')); head.position.y=1.12; g.add(head);
+  const hairM=new THREE.Mesh(new THREE.SphereGeometry(0.345,18,10,0,Math.PI*2,0,Math.PI*0.52),M(hair)); hairM.position.y=1.15; hairM.rotation.x=-0.25; g.add(hairM);
+  const eyeG=new THREE.SphereGeometry(0.045,8,6), eyeM=M('#1d2433');
+  [-0.11,0.11].forEach(x=>{const e=new THREE.Mesh(eyeG,eyeM);e.position.set(x,1.12,0.3);g.add(e);});
+  const blush=M('#ffa8a8'); [-0.19,0.19].forEach(x=>{const b=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,6),blush);b.scale.set(1,0.5,0.4);b.position.set(x,1.04,0.28);g.add(b);});
+  const legG=new THREE.CylinderGeometry(0.07,0.07,0.3,8), legM=M('#495057');
+  const legs=[-0.1,0.1].map(x=>{const p=new THREE.Group();p.position.set(x,0.3,0);const l=new THREE.Mesh(legG,legM);l.position.y=-0.15;p.add(l);g.add(p);return p;});
+  const armG=new THREE.CylinderGeometry(0.055,0.055,0.32,8);
+  const arms=[-0.27,0.27].map(x=>{const p=new THREE.Group();p.position.set(x,0.78,0);const a=new THREE.Mesh(armG,M(color));a.position.y=-0.15;p.add(a);g.add(p);return p;});
+  g.scale.setScalar(scale);
+  g.userData={legs,arms,head,phase:Math.random()*6};
+  return g;
+}
+function makeLabel(role,name){
+  const el=document.createElement('div'); el.className='lbl'; el.style.setProperty('--c',ROLE[role].c);
+  el.innerHTML=`<div class="card"><div class="r">${ROLE[role].t}</div><div class="n">${name}</div></div>`;
+  const l=new CSS2DObject(el); l.position.set(0,1.75,0); return l;
+}
+function addPerson(role,name,slot){
+  const ch=makeChibi(ROLE[role].c,1);
+  const lab=makeLabel(role,name); ch.add(lab);
+  ch.userData.role=role; ch.userData.slot=slot; ch.userData.name=name;
+  scene.add(ch); people.push(ch); return ch;
+}
+// 小朋友（選手）
+const kids=[];
+const kidColors=['#ffd43b','#ffd43b','#ffd43b','#4dabf7','#4dabf7','#4dabf7'];
+const hairs=['#343a40','#5c3c1d','#343a40','#7a4a24','#343a40','#5c3c1d'];
+for(let i=0;i<12;i++){
+  const k=makeChibi(kidColors[i%6],0.72,hairs[i%6]); k.userData.kid=i; scene.add(k); kids.push(k);
+}
+
+/* ---------- 目標位置 ---------- */
+const tmpV=new THREE.Vector3();
+function local(obj,x,z){tmpV.set(x,0,z);obj.localToWorld(tmpV);return tmpV.clone();}
+let active='A';
+function standby(){return active==='A'?'B':'A';}
+function targetOf(p){
+  const role=p.userData.role, s=p.userData.slot;
+  const C=objs[active], S=objs[standby()];
+  switch(role){
+    case 'cmd': return local(objs.B,2.6,0.8);
+    case 'ref': return new THREE.Vector3((objs.A.position.x+objs.B.position.x)/2,0,(objs.A.position.z+objs.B.position.z)/2);
+    case 'goal': return s===0?local(C,-1.1,-3.3):local(C,1.1,3.35);
+    case 'tech': return s===0?local(S,0.9,3.35):local(objs.chg,0.6,0.6);
+    case 'reg': return local(objs.reg,0,0.35);
+    case 'booth': {const [x,z]=PL(14.6,-7.2);return new THREE.Vector3(x,0,z);}
+  }
+  return new THREE.Vector3();
+}
+function kidTarget(k){
+  const i=k.userData.kid;
+  if(i<6){ const C=objs[active]; const P=objs.pilot; return new THREE.Vector3(C.position.x-1.2+(i%3)*1.2, 0, P.position.z+(i<3?-0.22:0.28)); }
+  const c=i-6; return local(objs.wait,-1.5+c*0.6,0);
+}
+function faceTarget(p){
+  if(p.userData.kid!==undefined && p.userData.kid<6) return objs[active].position;
+  if(p.userData.kid!==undefined) return objs.reg.position;
+  const r=p.userData.role;
+  if(r==='tech'&&p.userData.slot===0) return objs[standby()].position;
+  if(r==='tech') return objs.chg.position;
+  if(r==='reg') return objs.wait.position;
+  return objs[active].position;
+}
+
+/* ---------- 每日切換 ---------- */
+let dayIdx=0;
+function setDay(i){
+  dayIdx=i;
+  people.splice(0).forEach(p=>{p.traverse(o=>{if(o.isCSS2DObject)o.element.remove();});scene.remove(p);});
+  const day=PLAN[i], r=day.r;
+  Object.keys(ROLE).forEach(role=>{
+    if(!r[role]) return;
+    r[role].forEach((n,s)=>{const p=addPerson(role,n,s); const t=targetOf(p); p.position.copy(t);});
+  });
+  document.querySelectorAll('#days button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  document.getElementById('dayTitle').textContent=`${day.d}（${day.w}）分工`;
+  document.getElementById('dayInfo').innerHTML=`<b>${day.time}</b><br>${day.ses}`;
+  document.getElementById('roles').innerHTML=Object.keys(ROLE).filter(k=>r[k]).map(k=>`<div class="role"><i style="background:${ROLE[k].c}"></i><div><b>${ROLE[k].t}</b><span class="who" style="color:${ROLE[k].c}">${r[k].join("、")}</span><br><small>${ROLE[k].d}</small></div></div>`).join('');
+  const n=document.getElementById('dayNote'); n.style.display=day.note?'block':'none'; n.textContent=day.note||'';
+  try{history.replaceState(null,'','?day='+encodeURIComponent(day.d));}catch(e){}
+}
+document.getElementById('days').innerHTML=PLAN.map((x,i)=>`<button type="button" data-i="${i}">${x.d}（${x.w}）</button>`).join('');
+document.querySelectorAll('#days button').forEach(b=>b.onclick=()=>setDay(+b.dataset.i));
+
+/* ---------- 拖拉 ---------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+let drag=null, selected=null, dragOff=new THREE.Vector3(), downAt=null;
+const selRing=new THREE.Mesh(new THREE.RingGeometry(1,1.12,48),new THREE.MeshBasicMaterial({color:'#fab005',side:THREE.DoubleSide}));
+selRing.rotation.x=-Math.PI/2; selRing.position.y=0.05; selRing.visible=false; scene.add(selRing);
+function pick(ev){
+  const rc=renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-rc.left)/rc.width)*2-1,-((ev.clientY-rc.top)/rc.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+}
+function rootOf(o){while(o&&!draggables.includes(o))o=o.parent;return o;}
+function select(o){
+  selected=o; selRing.visible=!!o;
+  if(o){const s=Math.max(o.userData.w,o.userData.d)/2+ (o.userData.type==='cage'?1.4:0.4); selRing.scale.setScalar(s);}
+  document.getElementById('bRot').classList.toggle('on',!!o);
+}
+renderer.domElement.addEventListener('pointerdown',ev=>{
+  pick(ev);
+  const hits=ray.intersectObjects(draggables,true).filter(h=>h.object.isMesh);
+  if(hits.length){
+    const o=rootOf(hits[0].object);
+    if(o){drag=o; select(o); controls.enabled=false; const p=new THREE.Vector3(); ray.ray.intersectPlane(plane,p); dragOff.copy(o.position).sub(p); renderer.domElement.setPointerCapture(ev.pointerId); return;}
+  }
+  downAt=[ev.clientX,ev.clientY];
+});
+renderer.domElement.addEventListener('pointermove',ev=>{
+  if(!drag) return;
+  pick(ev); const p=new THREE.Vector3(); if(!ray.ray.intersectPlane(plane,p)) return;
+  p.add(dragOff);
+  p.x=Math.round(p.x*2)/2; p.z=Math.round(p.z*2)/2;
+  p.x=Math.max(-15,Math.min(14.8,p.x)); p.z=Math.max(-13.5,Math.min(9.5,p.z));
+  drag.position.set(p.x,0,p.z);
+});
+renderer.domElement.addEventListener('pointerup',ev=>{
+  if(drag){const k=drag.userData.key; layout[k]={x:drag.position.x,z:drag.position.z,r:drag.rotation.y}; saveLayout(); drag=null; controls.enabled=true; return;}
+  if(downAt&&Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])<5) select(null);
+  downAt=null;
+});
+function rotateSel(){ if(!selected) return; selected.rotation.y+=Math.PI/2; const k=selected.userData.key; layout[k]={x:selected.position.x,z:selected.position.z,r:selected.rotation.y}; saveLayout(); }
+addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')rotateSel();});
+
+/* ---------- 按鈕 ---------- */
+let playing=true;
+document.getElementById('bSwap').onclick=()=>{active=standby();lastSwap=clock.elapsedTime;};
+document.getElementById('bRot').onclick=rotateSel;
+document.getElementById('bPlay').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ 暫停走動':'▶ 繼續走動';};
+document.getElementById('bReset').onclick=()=>{try{localStorage.removeItem('sf26-venue-layout-v3');}catch(e){} layout=JSON.parse(JSON.stringify(DEFAULT)); applyLayout(); select(null);};
+document.getElementById('bTop').onclick=viewTop;
+document.getElementById('bView').onclick=viewEntrance;
+
+/* ---------- 動畫 ---------- */
+const clock=new THREE.Clock(); let lastSwap=0; const SWAP=16;
+function stepWalker(p,t,dt,target,face){
+  const ud=p.userData; const dx=target.x-p.position.x, dz=target.z-p.position.z, dist=Math.hypot(dx,dz);
+  const speed=ud.kid!==undefined?1.5:1.7;
+  let walking=false;
+  if(dist>0.06){
+    const st=Math.min(dist,speed*dt); p.position.x+=dx/dist*st; p.position.z+=dz/dist*st; walking=true;
+    const ang=Math.atan2(dx,dz); p.rotation.y+= (((ang-p.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*10);
+  }else if(face){
+    const ang=Math.atan2(face.x-p.position.x,face.z-p.position.z); p.rotation.y+= (((ang-p.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*4);
+  }
+  const ph=t*9+ud.phase;
+  const sw=walking?Math.sin(ph)*0.7:0;
+  ud.legs[0].rotation.x=sw; ud.legs[1].rotation.x=-sw; ud.arms[0].rotation.x=-sw*0.8; ud.arms[1].rotation.x=sw*0.8;
+  p.position.y=walking?Math.abs(Math.sin(ph))*0.06:Math.max(0,Math.sin(t*2+ud.phase))*0.03;
+  // 裁判舉手
+  if(!walking && (ud.role==='goal') && Math.sin(t*0.9+ud.phase)>0.96){ud.arms[1].rotation.x=-2.6;}
+}
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(w<600){camera.fov=55;camera.updateProjectionMatrix();}
+}
+addEventListener('resize',resize);
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+  if(playing && t-lastSwap>SWAP){active=standby();lastSwap=t;}
+  if(playing){
+    people.forEach(p=>stepWalker(p,t,dt,targetOf(p),faceTarget(p)));
+    kids.forEach(k=>stepWalker(k,t,dt,kidTarget(k),faceTarget(k)));
+  }
+  ['A','B'].forEach(k=>{
+    const o=objs[k], on=k===active;
+    o.userData.balls.forEach((b,i)=>{
+      if(on && playing){ b.position.set(Math.sin(t*1.3+i*1.7)*0.9, 1.2+Math.sin(t*2.1+i)*0.6, Math.cos(t*0.9+i*2.1)*2.2); }
+      else if(on){} else { b.position.set(-0.9+i*0.6,0.3,-0.5); }
+    });
+    {const r=o.rotation.y; o.userData.label.position.set(-3.3*Math.sin(r),3.4,3.3*Math.cos(r));}
+    o.userData.label.element.textContent=(k==='A'?'A 場':'B 場')+(on?'（比賽中）':'（備場：換電池・散熱）');
+    o.userData.label.element.style.background=on?'#e7f0fa':'rgba(255,255,255,.85)';
+  });
+  if(selected){selRing.position.x=selected.position.x;selRing.position.z=selected.position.z;}
+  document.getElementById('status').textContent=`${PLAN[dayIdx].d} · ${active} 場比賽中 · ${playing?Math.max(0,Math.ceil(SWAP-(t-lastSwap)))+' 秒後換場':'已暫停'}`;
+  controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
+}
+loadLayout();
+const qd=new URLSearchParams(location.search).get('day');
+const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));
+const today=(now.getMonth()+1)+'/'+now.getDate();
+let start=PLAN.findIndex(x=>x.d===qd); if(start<0) start=PLAN.findIndex(x=>x.d===today); if(start<0) start=0;
+setDay(start);
+kids.forEach(k=>k.position.copy(kidTarget(k)));
+resize(); loop();
+</script>
+</body>
+</html>
