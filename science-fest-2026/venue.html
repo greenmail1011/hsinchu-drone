@@ -90,23 +90,23 @@ import { CSS2DRenderer, CSS2DObject } from './vendor/CSS2DRenderer.js';
 
 /* ---------- 每日資料 ---------- */
 const ROLE={
-  cmd:{t:"總指揮",c:"#0b5cad",d:"控場、安排場次輪替、對主辦與館方"},
-  ref:{t:"主裁判",c:"#7048e8",d:"操作教學、主持比賽、判分"},
+  ref:{t:"主裁判",c:"#0b5cad",d:"主持比賽、判分、計時"},
+  teach:{t:"教學",c:"#7048e8",d:"帶下一組選手：操作教學、安全說明、分組"},
   goal:{t:"球門裁判",c:"#2b8a3e",d:"看球是否穿過球門、舉手示意"},
   tech:{t:"技術・換電池",c:"#e8590c",d:"開機配對、故障排除；備場換電池、散熱"},
-  reg:{t:"報到・器材",c:"#1098ad",d:"核對人數、6 人一組、發收遙控器與護目鏡"},
+  reg:{t:"報到・器材",c:"#1098ad",d:"核對人數、發收遙控器與護目鏡"},
   booth:{t:"戶外攤位",c:"#868e96",d:"科學市集攤位（週末）"}
 };
-const wd=(g1,g2)=>({cmd:["炳富"],ref:["鉢卿"],goal:[g1,g2],tech:["歐愷"],reg:["炳富兼"]});
-const WE={cmd:["炳富"],ref:["炳富兼"],goal:["柏宏","湘昀"],tech:["歐愷","合治"],reg:["廷宇"],booth:["待確認"]};
+const wd=(g1,g2)=>({ref:["炳富"],teach:["鉢卿"],goal:[g1,g2],tech:["歐愷"],reg:["鉢卿兼"]});
+const WE={ref:["炳富"],goal:["柏宏","湘昀"],tech:["歐愷","合治"],reg:["廷宇"],booth:["待確認"]};
 const PLAN=[
   {d:"12/2",w:"三",time:"08:00–12:00（半天）",ses:"場次1 08:30–10:00、場次2 10:20–11:50",r:wd("家怡","澔平")},
-  {d:"12/3",w:"四",time:"08:00–15:30（全天）",ses:"場次3、4（上午）、場次5 13:30–15:00",r:{cmd:["炳富"],ref:["鉢卿"],goal:["澔平","玫昉"],tech:["歐愷（上午）","家怡（下午）"],reg:["炳富兼"]},note:"歐愷只到上午；下午由家怡換電池、炳富看技術。開場前請歐愷把電池順序貼在充電區。"},
+  {d:"12/3",w:"四",time:"08:00–15:30（全天）",ses:"場次3、4（上午）、場次5 13:30–15:00",r:{ref:["炳富"],teach:["鉢卿"],goal:["澔平","玫昉"],tech:["歐愷（上午）","家怡（下午）"],reg:["鉢卿兼"]},note:"歐愷只到上午；下午由家怡換電池。開場前請歐愷把電池順序貼在充電區。"},
   {d:"12/4",w:"五",time:"08:00–12:00（半天）",ses:"場次6、7",r:wd("家怡","澔平")},
-  {d:"12/5",w:"六",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，主裁判由炳富擔任，報到交給廷宇。攤位人選待理事長確認。"},
-  {d:"12/6",w:"日",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，主裁判由炳富擔任，報到交給廷宇。攤位人選待理事長確認。"},
+  {d:"12/5",w:"六",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，沒有專職教學：廷宇報到時說明安全規則，炳富開賽前簡短教學。攤位人選待理事長確認。"},
+  {d:"12/6",w:"日",time:"09:30–17:30（全天）",ses:"進場梯次 10:00／11:30／13:30／15:00，每梯 50 人",r:WE,note:"週末鉢卿不在，沒有專職教學：廷宇報到時說明安全規則，炳富開賽前簡短教學。攤位人選待理事長確認。"},
   {d:"12/8",w:"二",time:"08:00–15:30（全天）",ses:"場次8、9（上午）、場次10 13:30–15:00",r:wd("家怡","澔平")},
-  {d:"12/9",w:"三",time:"08:00–12:00；13:00–17:00 撤展",ses:"場次11、12",r:wd("金瑩","玫昉"),note:"下午撤展由炳富指揮、歐愷清點打包，金瑩（到 14:00）、玫昉協助搬運。"}
+  {d:"12/9",w:"三",time:"08:00–12:00；13:00–17:00 撤展",ses:"場次11、12",r:wd("金瑩","玫昉"),note:"下午撤展由炳富、歐愷清點打包，金瑩（到 14:00）、玫昉協助搬運。"}
 ];
 
 /* ---------- 基本場景（依「風LIVEHOUSE 平面配置圖」，單位公尺） ---------- */
@@ -316,7 +316,7 @@ function targetOf(p){
   const role=p.userData.role, s=p.userData.slot;
   const C=objs[active], S=objs[standby()];
   switch(role){
-    case 'cmd': return local(objs.B,2.6,0.8);
+    case 'teach': return local(objs.wait,2.4,0.1);
     case 'ref': return new THREE.Vector3((objs.A.position.x+objs.B.position.x)/2,0,(objs.A.position.z+objs.B.position.z)/2);
     case 'goal': return s===0?local(C,-1.1,-3.3):local(C,1.1,3.35);
     case 'tech': return s===0?local(S,0.9,3.35):local(objs.chg,0.6,0.6);
@@ -336,7 +336,7 @@ function faceTarget(p){
   const r=p.userData.role;
   if(r==='tech'&&p.userData.slot===0) return objs[standby()].position;
   if(r==='tech') return objs.chg.position;
-  if(r==='reg') return objs.wait.position;
+  if(r==='reg'||r==='teach') return objs.wait.position;
   return objs[active].position;
 }
 
@@ -348,7 +348,7 @@ function setDay(i){
   const day=PLAN[i], r=day.r;
   Object.keys(ROLE).forEach(role=>{
     if(!r[role]) return;
-    r[role].forEach((n,s)=>{const p=addPerson(role,n,s); const t=targetOf(p); p.position.copy(t);});
+    r[role].forEach((n,s)=>{if(n.endsWith('兼'))return; const p=addPerson(role,n,s); const t=targetOf(p); p.position.copy(t);});
   });
   document.querySelectorAll('#days button').forEach((b,k)=>b.classList.toggle('on',k===i));
   document.getElementById('dayTitle').textContent=`${day.d}（${day.w}）分工`;
