@@ -34,6 +34,7 @@
   .bar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
   .bar .tool{border-radius:8px}
+  .bar .tool.edit{background:#fab005;color:#1d2433;border-color:#fab005;font-weight:700}
   .bar .tool.on{background:#fff1e6;color:var(--accent);border-color:var(--accent)}
   main{flex:1;display:flex;min-height:0}
   #stage{flex:1;position:relative;min-height:420px;overflow:hidden}
@@ -80,10 +81,11 @@
 </header>
 <div class="bar" id="days"></div>
 <div class="bar">
+  <button class="tool" id="bEdit" type="button">✏️ 編輯配置</button>
   <button class="tool" id="bSwap" type="button">⇄ 切換比賽場</button>
-  <button class="tool" id="bRot" type="button">⟳ 旋轉選取物</button>
+  <button class="tool" id="bRot" type="button" style="display:none">⟳ 旋轉選取物</button>
   <button class="tool" id="bPlay" type="button">⏸ 暫停走動</button>
-  <button class="tool" id="bReset" type="button">↺ 重設配置</button>
+  <button class="tool" id="bReset" type="button" style="display:none">↺ 重設配置</button>
   <button class="tool" id="bCtx" type="button">顯示周邊</button>
   <button class="tool" id="bTop" type="button">俯視</button>
   <button class="tool" id="bView" type="button">入口視角</button>
@@ -91,7 +93,7 @@
 <main>
   <div id="stage">
     <div id="status"></div>
-    <div id="hint">拖拉球籠、報到、等候、充電、選手操作區可重新擺放 · 空白處拖曳旋轉視角 · 滾輪／雙指縮放</div>
+    <div id="hint">場地已鎖定 · 拖曳旋轉視角、滾輪／雙指縮放 · 要調整位置請按「✏️ 編輯配置」</div>
     <div id="err">這個瀏覽器無法顯示 3D（需要 WebGL）。請改用電腦版 Chrome 開啟。</div>
   </div>
   <aside>
@@ -402,8 +404,10 @@ function select(o){
   if(o){const s=Math.max(o.userData.w,o.userData.d)/2+ (o.userData.type==='cage'?1.4:0.4); selRing.scale.setScalar(s);}
   document.getElementById('bRot').classList.toggle('on',!!o);
 }
+let editMode=false;
 renderer.domElement.addEventListener('pointerdown',ev=>{
   pick(ev);
+  if(!editMode){downAt=[ev.clientX,ev.clientY];return;}
   const hits=ray.intersectObjects(draggables,true).filter(h=>h.object.isMesh);
   if(hits.length){
     const o=rootOf(hits[0].object);
@@ -424,15 +428,35 @@ renderer.domElement.addEventListener('pointerup',ev=>{
   if(downAt&&Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])<5) select(null);
   downAt=null;
 });
-function rotateSel(){ if(!selected) return; selected.rotation.y+=Math.PI/2; const k=selected.userData.key; layout[k]={x:selected.position.x,z:selected.position.z,r:selected.rotation.y}; saveLayout(); }
+function rotateSel(){ if(!selected||!editMode) return; selected.rotation.y+=Math.PI/2; const k=selected.userData.key; layout[k]={x:selected.position.x,z:selected.position.z,r:selected.rotation.y}; saveLayout(); }
 addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')rotateSel();});
 
 /* ---------- 按鈕 ---------- */
 let playing=true;
 document.getElementById('bSwap').onclick=()=>{active=standby();lastSwap=clock.elapsedTime;};
 document.getElementById('bRot').onclick=rotateSel;
+let editSnapshot=null;
+function setEdit(on){
+  editMode=on;
+  const b=document.getElementById('bEdit');
+  b.textContent=on?'✓ 完成（鎖定）':'✏️ 編輯配置'; b.classList.toggle('edit',on);
+  document.getElementById('bRot').style.display=on?'':'none';
+  document.getElementById('bReset').style.display=on?'':'none';
+  const h=document.getElementById('hint');
+  h.textContent=on?'編輯中：拖拉球籠、報到、等候、充電、選手操作區 · 選取後可旋轉 · 完成後按「✓ 完成」':'場地已鎖定 · 拖曳旋轉視角、滾輪／雙指縮放 · 要調整位置請按「✏️ 編輯配置」';
+  h.style.background=on?'rgba(232,89,12,.92)':'';
+  h.style.display=on?'block':'';
+  if(!on) select(null);
+}
+document.getElementById('bEdit').onclick=()=>{
+  if(!editMode){ editSnapshot=JSON.stringify(layout); setEdit(true); return; }
+  if(editSnapshot!==JSON.stringify(layout) && !confirm('要保留這次的位置調整嗎？\n按「取消」會還原成編輯前的位置。')){
+    layout=JSON.parse(editSnapshot); applyLayout(); saveLayout();
+  }
+  setEdit(false);
+};
 document.getElementById('bPlay').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ 暫停走動':'▶ 繼續走動';};
-document.getElementById('bReset').onclick=()=>{try{localStorage.removeItem('sf26-venue-layout-v3');}catch(e){} layout=JSON.parse(JSON.stringify(DEFAULT)); applyLayout(); select(null);};
+document.getElementById('bReset').onclick=()=>{ if(!confirm('確定要把所有區域還原成預設位置嗎？')) return;try{localStorage.removeItem('sf26-venue-layout-v3');}catch(e){} layout=JSON.parse(JSON.stringify(DEFAULT)); applyLayout(); select(null);};
 document.getElementById('bTop').onclick=viewTop;
 document.getElementById('bView').onclick=viewEntrance;
 
