@@ -57,6 +57,16 @@
   #status{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);font-size:12.5px;padding:6px 10px;border-radius:8px;pointer-events:none}
   #err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute)}
   @media (max-width:820px){
+    header{padding:8px 12px}
+    header h1{font-size:15px}
+    .bar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;gap:5px;-webkit-overflow-scrolling:touch}
+    .bar button{font-size:12px;padding:4px 10px}
+    .lbl .card{padding:0 5px 1px;border-width:1.5px;border-radius:6px}
+    .lbl .r{font-size:8.5px}
+    .lbl .n{font-size:11px}
+    .zl{font-size:10px;padding:0 6px}
+    #hint{display:none}
+    #status{font-size:11px;padding:4px 8px}
     main{flex-direction:column}
     aside{width:auto;border-left:none;border-top:1px solid var(--line);max-height:40vh}
     #stage{min-height:56vh}
@@ -75,6 +85,7 @@
   <button class="tool" id="bRot" type="button">⟳ 旋轉選取物</button>
   <button class="tool" id="bPlay" type="button">⏸ 暫停走動</button>
   <button class="tool" id="bReset" type="button">↺ 重設配置</button>
+  <button class="tool" id="bCtx" type="button">顯示周邊</button>
   <button class="tool" id="bTop" type="button">俯視</button>
   <button class="tool" id="bView" type="button">入口視角</button>
 </div>
@@ -149,11 +160,13 @@ function flat(x0,y0,x1,y1,color,h=0.02,opts={}){
   const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),h,Math.abs(y1-y0)),M(color,opts));
   m.position.set(cx,h/2,cz); scene.add(m); return m;
 }
+const ctxLabels=[], ctxMeshes=[];
+const MOBILE=innerWidth<700;
 function zoneLabel(text,color,obj,y=0.3){
   const el=document.createElement('div'); el.className='zl'; el.textContent=text; el.style.color=color; el.style.border=`1.5px solid ${color}`;
   const l=new CSS2DObject(el); l.position.set(0,y,0); obj.add(l); return l;
 }
-function tag(text,color,x,y,h=0.4){const g=new THREE.Group();const [cx,cz]=PL(x,y);g.position.set(cx,0,cz);scene.add(g);return zoneLabel(text,color,g,h);}
+function tag(text,color,x,y,h=0.4,ctx=true){const g=new THREE.Group();const [cx,cz]=PL(x,y);g.position.set(cx,0,cz);scene.add(g);const l=zoneLabel(text,color,g,h);if(ctx)ctxLabels.push(l);return l;}
 
 // 地板
 flat(0,0,23.06,12.4,'#dcc6a2');                 // 主展廳
@@ -180,12 +193,12 @@ wall(23.06,-7.74,23.06,15.9); wall(26.5,-7.74,26.5,15.9,3); wall(-3.7,-7.74,-3.7
   const base=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6),M('#b8b4ab')); base.position.set(cx,0.3,cz); scene.add(base);
 }));
 // 出入口
-tag('↓ 入口（300 cm）','#e03131',13.4,-7.3,0.3);
-tag('↓ 出口','#e03131',7.3,15.4,0.3);
+tag('↓ 入口','#e03131',13.4,-7.3,0.3,false);
+tag('↓ 出口','#e03131',7.3,15.4,0.3,false);
 tag('彈性後場區','#868e96',-1.85,6.1,0.4);
 
 // 其他攤位（主辦配置，不可拖拉）
-function booth(x0,y0,x1,y1,color,name,h=0.5){const m=flat(x0,y0,x1,y1,color,h,{transparent:true,opacity:.75});zoneLabel(name,color,m,h/2+0.5);return m;}
+function booth(x0,y0,x1,y1,color,name,h=0.5){const m=flat(x0,y0,x1,y1,color,h,{transparent:true,opacity:.75});m.userData.c=color;ctxMeshes.push(m);ctxLabels.push(zoneLabel(name,color,m,h/2+0.5));return m;}
 booth(9.79,7.12,14.6,11.92,'#f59f00','機器狗出任務');
 booth(18.6,1.67,23.06,10.7,'#f06595','跑出科學力');
 booth(11.7,12.4,23.06,15.9,'#a9805b','軌道實驗室',0.3);
@@ -204,23 +217,23 @@ const ZONE={x0:0.87,y0:2.04,x1:8.98,y1:8.95};
     const n=Math.round(Math.hypot(bx-ax,by-ay)/2);
     for(let k=0;k<n;k++){const t=k/n;const [cx,cz]=PL(ax+(bx-ax)*t,ay+(by-ay)*t);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.12,0.95,8),M('#adb5bd'));p.position.set(cx,0.47,cz);scene.add(p);}
   }
-  tag('無人機足球賽範圍 約 8.1×6.9 m','#5c940d',4.9,1.75,3.9);
+  {const l=tag('我們的範圍 約 8.1×6.9 m','#5c940d',4.9,1.75,3.9,false); if(MOBILE) l.visible=false;}
 }
 // 排隊動線（粉紅虛線）
-function queue(points,color='#e64980'){
+function queue(points,color='#e64980',ctx=false){
   const v=points.map(([x,y])=>{const [cx,cz]=PL(x,y);return new THREE.Vector3(cx,0.06,cz);});
   const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineDashedMaterial({color,dashSize:0.5,gapSize:0.25,linewidth:2}));
-  l.computeLineDistances(); scene.add(l);
+  l.computeLineDistances(); scene.add(l); if(ctx) ctxMeshes.push(l);
   const [ex,ez]=[v[v.length-1].x,v[v.length-1].z],[px,pz]=[v[v.length-2].x,v[v.length-2].z];
   const cone=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.5,10),M(color)); cone.position.set(ex,0.1,ez);
   cone.rotation.x=Math.PI/2; cone.rotation.z=-Math.atan2(ex-px,ez-pz)+Math.PI; cone.rotation.order='YXZ';
-  cone.rotation.set(Math.PI/2,0,0); const dir=new THREE.Vector3(ex-px,0,ez-pz).normalize(); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir); scene.add(cone);
+  cone.rotation.set(Math.PI/2,0,0); const dir=new THREE.Vector3(ex-px,0,ez-pz).normalize(); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir); scene.add(cone); if(ctx) ctxMeshes.push(cone);
 }
 queue([[12.2,-6.8],[12.2,-0.9],[8.7,1.15],[4.9,1.15],[4.9,1.9]]);
-queue([[1.0,10.45],[9.4,10.45]],'#f783ac');
-tag('排隊動線','#e64980',10.6,0.6,0.2);
+queue([[1.0,10.45],[9.4,10.45]],'#f783ac',true);
+ctxLabels.push(tag('排隊動線','#e64980',10.6,0.6,0.2));
 
-function viewEntrance(){const [cx,cz]=PL(4.9,5.5);camera.position.set(cx+8,19,cz+19);controls.target.set(cx+2,0,cz+0.5);controls.update();}
+function viewEntrance(){const [cx,cz]=PL(4.9,5.8);if(MOBILE){camera.position.set(cx+2.5,17,cz+12);controls.target.set(cx+0.3,0,cz+0.6);}else{camera.position.set(cx+8,19,cz+19);controls.target.set(cx+2,0,cz+0.5);}controls.update();}
 function viewTop(){const [cx,cz]=PL(11.4,4.1);camera.position.set(cx+0.01,44,cz+1);controls.target.set(cx,0,cz);controls.update();}
 if(new URLSearchParams(location.search).get('view')==='top') setTimeout(()=>viewTop(),0); viewEntrance();
 
@@ -446,7 +459,7 @@ function stepWalker(p,t,dt,target,face){
 function resize(){
   const w=stage.clientWidth, h=stage.clientHeight;
   renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
-  if(w<600){camera.fov=55;camera.updateProjectionMatrix();}
+  if(w<600){camera.fov=50;camera.updateProjectionMatrix();}
 }
 addEventListener('resize',resize);
 function loop(){
@@ -464,13 +477,22 @@ function loop(){
       else if(on){} else { b.position.set(-0.9+i*0.6,0.3,-0.5); }
     });
     {const r=o.rotation.y; o.userData.label.position.set(-3.3*Math.sin(r),3.4,3.3*Math.cos(r));}
-    o.userData.label.element.textContent=(k==='A'?'A 場':'B 場')+(on?'（比賽中）':'（備場：換電池・散熱）');
+    o.userData.label.element.textContent=(k==='A'?'A 場':'B 場')+(on?(MOBILE?' 比賽中':'（比賽中）'):(MOBILE?' 備場':'（備場：換電池・散熱）'));
     o.userData.label.element.style.background=on?'#e7f0fa':'rgba(255,255,255,.85)';
   });
   if(selected){selRing.position.x=selected.position.x;selRing.position.z=selected.position.z;}
   document.getElementById('status').textContent=`${PLAN[dayIdx].d} · ${active} 場比賽中 · ${playing?Math.max(0,Math.ceil(SWAP-(t-lastSwap)))+' 秒後換場':'已暫停'}`;
   controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
 }
+let showCtx=false;
+function applyCtx(){
+  ctxLabels.forEach(l=>l.visible=showCtx);
+  ctxMeshes.forEach(m=>{ if(m.material){ if(m.isLine){m.visible=showCtx;} else { m.material.color.set(showCtx?(m.userData.c||m.material.color):'#cfc8bb'); m.material.opacity=showCtx?.75:.35; if(!m.userData.c) m.visible=showCtx; } } });
+  document.getElementById('bCtx').classList.toggle('on',showCtx);
+  document.getElementById('bCtx').textContent=showCtx?'隱藏周邊':'顯示周邊';
+}
+document.getElementById('bCtx').onclick=()=>{showCtx=!showCtx;applyCtx();};
+applyCtx();
 loadLayout();
 const qd=new URLSearchParams(location.search).get('day');
 const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));
