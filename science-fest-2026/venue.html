@@ -93,7 +93,7 @@
 <main>
   <div id="stage">
     <div id="status"></div>
-    <div id="hint">場地已鎖定 · 拖曳旋轉視角、滾輪／雙指縮放 · 要調整位置請按「✏️ 編輯配置」</div>
+    <div id="hint">滑鼠移到灰色區域可看名稱 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」</div>
     <div id="err">這個瀏覽器無法顯示 3D（需要 WebGL）。請改用電腦版 Chrome 開啟。</div>
   </div>
   <aside>
@@ -161,7 +161,7 @@ function flat(x0,y0,x1,y1,color,h=0.02,opts={}){
   const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),h,Math.abs(y1-y0)),M(color,opts));
   m.position.set(cx,h/2,cz); scene.add(m); return m;
 }
-const ctxLabels=[], ctxMeshes=[];
+const ctxLabels=[], ctxMeshes=[], hoverables=[];
 const MOBILE=innerWidth<700;
 function zoneLabel(text,color,obj,y=0.3){
   const el=document.createElement('div'); el.className='zl'; el.textContent=text; el.style.color=color; el.style.border=`1.5px solid ${color}`;
@@ -169,18 +169,18 @@ function zoneLabel(text,color,obj,y=0.3){
 }
 function tag(text,color,x,y,h=0.4,ctx=true){const g=new THREE.Group();const [cx,cz]=PL(x,y);g.position.set(cx,0,cz);scene.add(g);const l=zoneLabel(text,color,g,h);if(ctx)ctxLabels.push(l);return l;}
 
+function room(x0,y0,x1,y1,name,color='#c9c4ba',h=0.25,lc='#667085'){const m=flat(x0,y0,x1,y1,color,h);const l=tag(name,lc,(x0+x1)/2,(y0+y1)/2,h+0.3);hoverables.push({mesh:m,label:l});return m;}
 // 地板
 flat(0,0,23.06,12.4,'#dcc6a2');                 // 主展廳
 flat(4.13,-7.74,23.06,0,'#e9e2d4');             // 入口大廳
-flat(-3.7,3.74,0,8.47,'#f1ede4');               // 彈性後場區
+room(-3.7,3.74,0,8.47,'彈性後場區','#f1ede4',0.02);
 flat(4.13,12.4,11.7,15.9,'#e9e2d4');            // 出口通道
-flat(23.3,4.53,26.5,15.9,'#fff4e6');            // 右側不開放區（主辦：充電可放這裡）
+room(23.3,4.53,26.5,15.9,'右側不開放民眾區','#fff4e6',0.02,'#e8590c');
 flat(23.3,-7.74,26.5,4.53,'#c9c4ba',0.25);
-tag('右側不開放民眾區','#e8590c',24.9,14.9,0.3);
-flat(-3.7,0,0,3.74,'#c9c4ba',0.25); tag('廁所・藝人休息室','#667085',-1.85,1.9,0.5);
-flat(-3.7,8.47,0,12.4,'#c9c4ba',0.25); tag('樓梯・廁所','#667085',-1.85,10.4,0.5);
-flat(-3.7,12.4,4.13,15.9,'#c9c4ba',0.25); tag('辦公室','#667085',0.2,14.1,0.5);
-flat(-3.7,-7.74,4.13,0,'#c9c4ba',0.25); tag('廁所','#667085',0.2,-3.9,0.5);
+room(-3.7,0,0,3.74,'廁所・藝人休息室');
+room(-3.7,8.47,0,12.4,'樓梯・廁所');
+room(-3.7,12.4,4.13,15.9,'辦公室');
+room(-3.7,-7.74,4.13,0,'廁所');
 // 地面排水溝（照片中央）
 {const m=new THREE.Mesh(new THREE.BoxGeometry(23.06,0.02,0.3),M('#8d8a83'));const [cx,cz]=PL(11.53,6.2);m.position.set(cx,0.025,cz);scene.add(m);}
 // 外牆（半透明）
@@ -196,10 +196,10 @@ wall(23.06,-7.74,23.06,15.9); wall(26.5,-7.74,26.5,15.9,3); wall(-3.7,-7.74,-3.7
 // 出入口
 tag('↓ 入口','#e03131',13.4,-7.3,0.3,false);
 tag('↓ 出口','#e03131',7.3,15.4,0.3,false);
-tag('彈性後場區','#868e96',-1.85,6.1,0.4);
+
 
 // 其他攤位（主辦配置，不可拖拉）
-function booth(x0,y0,x1,y1,color,name,h=0.5){const m=flat(x0,y0,x1,y1,color,h,{transparent:true,opacity:.75});m.userData.c=color;ctxMeshes.push(m);ctxLabels.push(zoneLabel(name,color,m,h/2+0.5));return m;}
+function booth(x0,y0,x1,y1,color,name,h=0.5){const m=flat(x0,y0,x1,y1,color,h,{transparent:true,opacity:.75});m.userData.c=color;ctxMeshes.push(m);const l=zoneLabel(name,color,m,h/2+0.5);ctxLabels.push(l);hoverables.push({mesh:m,label:l,color});return m;}
 booth(9.79,7.12,14.6,11.92,'#f59f00','機器狗出任務');
 booth(18.6,1.67,23.06,10.7,'#f06595','跑出科學力');
 booth(11.7,12.4,23.06,15.9,'#a9805b','軌道實驗室',0.3);
@@ -425,7 +425,7 @@ renderer.domElement.addEventListener('pointermove',ev=>{
 });
 renderer.domElement.addEventListener('pointerup',ev=>{
   if(drag){const k=drag.userData.key; layout[k]={x:drag.position.x,z:drag.position.z,r:drag.rotation.y}; saveLayout(); drag=null; controls.enabled=true; return;}
-  if(downAt&&Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])<5) select(null);
+  if(downAt&&Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])<5){ select(null); tapCtx(ev); }
   downAt=null;
 });
 function rotateSel(){ if(!selected||!editMode) return; selected.rotation.y+=Math.PI/2; const k=selected.userData.key; layout[k]={x:selected.position.x,z:selected.position.z,r:selected.rotation.y}; saveLayout(); }
@@ -443,7 +443,7 @@ function setEdit(on){
   document.getElementById('bRot').style.display=on?'':'none';
   document.getElementById('bReset').style.display=on?'':'none';
   const h=document.getElementById('hint');
-  h.textContent=on?'編輯中：拖拉球籠、報到、等候、充電、選手操作區 · 選取後可旋轉 · 完成後按「✓ 完成」':'場地已鎖定 · 拖曳旋轉視角、滾輪／雙指縮放 · 要調整位置請按「✏️ 編輯配置」';
+  h.textContent=on?'編輯中：拖拉球籠、報到、等候、充電、選手操作區 · 選取後可旋轉 · 完成後按「✓ 完成」':'滑鼠移到灰色區域可看名稱 · 拖曳旋轉視角、滾輪縮放 · 要調整位置請按「✏️ 編輯配置」';
   h.style.background=on?'rgba(232,89,12,.92)':'';
   h.style.display=on?'block':'';
   if(!on) select(null);
@@ -508,13 +508,40 @@ function loop(){
   controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
 }
 let showCtx=false;
+let hoverItem=null, hoverTimer=null;
+function setHover(it){
+  if(hoverItem===it) return;
+  if(hoverItem&&!showCtx){hoverItem.label.visible=false; if(hoverItem.color){hoverItem.mesh.material.color.set('#cfc8bb');hoverItem.mesh.material.opacity=.35;}}
+  hoverItem=it;
+  if(it&&!showCtx){it.label.visible=true; if(it.color){it.mesh.material.color.set(it.color);it.mesh.material.opacity=.8;}}
+  renderer.domElement.style.cursor=it?'pointer':'';
+}
+function hoverHit(ev){
+  pick(ev);
+  const hm=hoverables.map(h=>h.mesh);
+  const hits=ray.intersectObjects([...draggables,...hm],true).filter(h=>h.object.isMesh);
+  if(!hits.length) return null;
+  return hoverables.find(h=>h.mesh===hits[0].object)||null;
+}
+renderer.domElement.addEventListener('pointermove',ev=>{
+  if(drag||showCtx||ev.pointerType!=='mouse'||ev.buttons) return;
+  setHover(hoverHit(ev));
+});
+renderer.domElement.addEventListener('pointerleave',()=>{if(!showCtx)setHover(null);});
+function tapCtx(ev){
+  if(showCtx) return;
+  const it=hoverHit(ev); clearTimeout(hoverTimer);
+  if(it&&hoverItem===it&&ev.pointerType!=='mouse'){setHover(null);return;}
+  setHover(it);
+  if(it&&ev.pointerType!=='mouse') hoverTimer=setTimeout(()=>setHover(null),4000);
+}
 function applyCtx(){
   ctxLabels.forEach(l=>l.visible=showCtx);
   ctxMeshes.forEach(m=>{ if(m.material){ if(m.isLine){m.visible=showCtx;} else { m.material.color.set(showCtx?(m.userData.c||m.material.color):'#cfc8bb'); m.material.opacity=showCtx?.75:.35; if(!m.userData.c) m.visible=showCtx; } } });
   document.getElementById('bCtx').classList.toggle('on',showCtx);
   document.getElementById('bCtx').textContent=showCtx?'隱藏周邊':'顯示周邊';
 }
-document.getElementById('bCtx').onclick=()=>{showCtx=!showCtx;applyCtx();};
+document.getElementById('bCtx').onclick=()=>{setHover(null);showCtx=!showCtx;applyCtx();};
 applyCtx();
 loadLayout();
 const qd=new URLSearchParams(location.search).get('day');
