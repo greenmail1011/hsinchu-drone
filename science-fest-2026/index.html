@@ -184,13 +184,15 @@
 <section id="venue3d">
   <h2><span class="n">圖</span>場地分工 3D 示意圖</h2>
   <div class="card">
-    <p class="note" style="margin:0 0 8px">A、B 兩場輪流開打：一場比賽時，另一場換電池、散熱；裁判組跟著比賽的場地移動。配置依風LIVEHOUSE現場照片推估，12/1 場佈時依實際量測與主辦方指定區域調整。</p>
+    <p class="note" style="margin:0 0 8px">A、B 兩場輪流開打：一場比賽時，另一場換電池、散熱；裁判組跟著比賽的場地移動。參考奧斯丁國際 9/19 活動配置：兩座球籠平行、中間留走道，外圍紅龍柱圍欄，選手站圍欄外長邊操控，兩端各一個圓環球門。配置依風LIVEHOUSE現場照片推估，12/1 場佈時依實際量測與主辦方指定區域調整。</p>
     <div class="v3d-days" id="v3d-days"></div>
     <svg id="v3d" viewBox="0 0 760 480" role="img" aria-label="無人機足球體驗場地分工示意圖" style="width:100%;height:auto;display:block"></svg>
     <div class="v3d-legend">
       <span><i style="background:#0b5cad"></i>炳富、歐愷、鉢卿</span>
       <span><i style="background:#2b8a3e"></i>其他夥伴</span>
       <span><i style="background:#e8590c"></i>待確認</span>
+      <span><i style="background:#d6336c"></i>圓環球門／選手操作區</span>
+      <span><i style="background:#c92a2a"></i>紅龍柱圍欄</span>
     </div>
     <div class="v3d-roles" id="v3d-roles"></div>
     <p class="note" id="v3d-note"></p>
@@ -571,9 +573,11 @@ function cage(x0,y0,w,d,h,label){
   g+=poly([c(1,0,0),c(1,1,0),c(1,1,h),c(1,0,h)],"rgba(11,92,173,.06)","rgba(11,92,173,.35)");
   for(let i=1;i<6;i++){g+=line([x0,y0+d*i/6,0],[x0,y0+d*i/6,h],"rgba(11,92,173,.15)");g+=line([x0+w,y0+d*i/6,0],[x0+w,y0+d*i/6,h],"rgba(11,92,173,.15)");}
   [[x0+w*.35,y0+d*.3],[x0+w*.65,y0+d*.55],[x0+w*.4,y0+d*.8]].forEach(([a,b])=>{const p=P(a,b,1.3);g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffd8a8" stroke="#e8590c"/>`;});
+  {const q=P(x0+w/2,y0+d,1.8);g+=`<ellipse cx="${q[0]}" cy="${q[1]}" rx="${9*(1/(1+(y0+d)*0.03))*1.6}" ry="${11/(1+(y0+d)*0.03)*1.6}" fill="none" stroke="#d6336c" stroke-width="3"/>`;}
   g+=poly([c(0,0,0),c(1,0,0),c(1,0,h),c(0,0,h)],"rgba(11,92,173,.07)","rgba(11,92,173,.5)");
+  {const q=P(x0+w/2,y0,1.8);g+=`<ellipse cx="${q[0]}" cy="${q[1]}" rx="${9/(1+y0*0.03)*1.6}" ry="${11/(1+y0*0.03)*1.6}" fill="none" stroke="#d6336c" stroke-width="3"/>`;}
   g+=poly([c(0,0,h),c(1,0,h),c(1,1,h),c(0,1,h)],"rgba(11,92,173,.04)","rgba(11,92,173,.5)");
-  LABELS.push(txt(x0+w/2,y0+d*0.13,h+0.6,label,12,"#0b5cad",700));
+  LABELS.push(txt(x0+w/2,y0,h+0.2,label,12,"#0b5cad",700));
   return g;
 }
 function pin(x,y,role,names){
@@ -606,18 +610,24 @@ function draw(i){
   LABELS.push(txt(15.4,5.2,0,"充電・技術",11,"#e8590c",700));
   {const q=P(16,20,0.9);g+=`<rect x="${q[0]-6}" y="${q[1]-8}" width="9" height="13" rx="2" fill="#E24B4A"/>`;LABELS.push(txt(14.3,21,0.7,"消防栓",11,"#E24B4A",700));}
   [22,16,10,4].forEach(y=>[1.4,14.6].forEach(x=>{g+=line([x,y,0],[x,y,H],"#ffffff",5);g+=line([x,y,0],[x,y,H],"#c8b89a",1);}));
+  const rope=(x0,y0,x1,y1)=>{let r=poly([[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]],"none","#c92a2a",'stroke-dasharray="2 4" stroke-width="2"');[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,(y0+y1)/2],[x1,(y0+y1)/2]].forEach(([a,b])=>{r+=line([a,b,0],[a,b,1],"#868e96",2.5);});return r;};
+  const opz=(x0,x1,lab)=>{let r=poly([[x0,10,0],[x1,10,0],[x1,14,0],[x0,14,0]],"rgba(214,51,108,.12)","#d6336c",'stroke-dasharray="3 3"');return r;};
+  g+=opz(6.1,7.5,"操作區");
+  g+=opz(8.5,9.9,"操作區");
+  g+=rope(1.9,8.4,6.0,15.6);
+  g+=rope(10.0,8.4,14.1,15.6);
   g+=cage(2.5,9,3,6,3,"A 場（比賽中）");
   g+=cage(10.5,9,3,6,3,"B 場（備場）");
   g+=poly([[2,0.8,0],[6,0.8,0],[6,4,0],[2,4,0]],"#e9f7ec","#2b8a3e");
   LABELS.push(txt(4,0.2,0,"報到・器材",11,"#2b8a3e",700));
   g+=poly([[10,0.8,0],[14,0.8,0],[14,4,0],[10,4,0]],"#f2f4f7","#98a2b3",'stroke-dasharray="4 3"');
-  LABELS.push(txt(12,0.2,0,"等候・觀賽",11,"#667085",700));
+  LABELS.push(txt(12,0.2,0,"等候・試飛說明",11,"#667085",700));
   LABELS.push(txt(8,-0.9,0,"↑ 主入口",12,"#1d2433",700));
-  g+=pin(6.9,12,"ref",r.ref);
+  g+=pin(6.8,7.4,"ref",r.ref);
   g+=pin(4,8.1,"goal",[r.goal[0]]);
   g+=pin(4,15.9,"goal",[r.goal[1]]);
-  g+=pin(12,7.6,"tech",r.tech);
-  g+=pin(8,4.2,"cmd",r.cmd);
+  g+=pin(12.2,6.6,"tech",r.tech);
+  g+=pin(8,3.6,"cmd",r.cmd);
   g+=pin(4,2.4,"reg",r.reg);
   if(r.booth){g+=pin(14.6,2.4,"booth",r.booth);LABELS.push(txt(14.6,-0.9,0,"→ 戶外攤位",11,"#e8590c",700));}
   document.getElementById("v3d").innerHTML=g+LABELS.join("");
