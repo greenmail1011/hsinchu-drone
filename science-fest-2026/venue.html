@@ -32,6 +32,8 @@
   .bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);align-items:center}
   .bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
   .bar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .speed{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;border:1px solid var(--line);border-radius:8px;padding:2px 10px;background:#fff}
+  .speed input{width:90px;accent-color:#0b5cad}
   .bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
   .bar .tool{border-radius:8px}
   .bar .tool.edit{background:#fab005;color:#1d2433;border-color:#fab005;font-weight:700}
@@ -86,6 +88,7 @@
   <button class="tool" id="bEdit" type="button">✏️ 編輯配置</button>
     <button class="tool" id="bRot" type="button" style="display:none">⟳ 旋轉選取物</button>
   <button class="tool" id="bPlay" type="button">⏸ 暫停走動</button>
+  <label class="speed">速度 <input id="spd" type="range" min="0.5" max="4" step="0.5" value="2"> <b id="spdv">2×</b></label>
   <button class="tool" id="bReset" type="button" style="display:none">↺ 重設配置</button>
   <button class="tool" id="bCtx" type="button">顯示周邊</button>
   <button class="tool" id="bTop" type="button">俯視（同平面圖）</button>
@@ -353,7 +356,7 @@ function targetOf(p){
   switch(role){
     case 'ref': {const g=gap();g.z+=0.6;return g;}
     case 'teach': return new THREE.Vector3(objs.A.position.x+1.0,0,objs.pilot.position.z+0.95);
-    case 'goal': return s===0?local(objs.B,-1.1,-3.3):local(objs.B,1.1,3.35);
+    case 'goal': return s===0?local(objs.B,-1.1,-3.4):local(objs.B,1.1,3.4);
     case 'tech': {if(s===0){const g=gap();g.z+=3.4;return g;} return local(objs.chg,0.6,0.6);}
     case 'reg': return local(objs.reg,0,0.35);
     case 'booth': {const [x,z]=PL(14.6,-7.2);return new THREE.Vector3(x,0,z);}
@@ -472,10 +475,45 @@ document.getElementById('bTop').onclick=viewTop;
 document.getElementById('bView').onclick=viewEntrance;
 
 /* ---------- 動畫 ---------- */
-const clock=new THREE.Clock(); let lastSwap=0; const SWAP=20;
+const clock=new THREE.Clock(); let sim=0, lastSwap=0; const SWAP=20;
+document.getElementById('spd').oninput=e=>{SPEED=+e.target.value;document.getElementById('spdv').textContent=SPEED+'×';};
+let SPEED=2;
+// ---- 繞過充氣球籠的路徑 ----
+function obstacles(m=0.15){
+  return ['A','B'].map(k=>{const o=objs[k];const q=Math.abs(Math.round(o.rotation.y/(Math.PI/2)))%2===1;
+    const hx=(q?3:1.5)+m, hz=(q?1.5:3)+m; return {x0:o.position.x-hx,x1:o.position.x+hx,z0:o.position.z-hz,z1:o.position.z+hz};});
+}
+function inside(p,r){return p.x>r.x0&&p.x<r.x1&&p.z>r.z0&&p.z<r.z1;}
+function segHits(a,b,r){
+  let t0=0,t1=1; const dx=b.x-a.x, dz=b.z-a.z;
+  const ck=(pp,q)=>{ if(Math.abs(pp)<1e-9) return q>0; const t=q/pp; if(pp<0){if(t>t1)return false; if(t>t0)t0=t;} else {if(t<t0)return false; if(t<t1)t1=t;} return true; };
+  if(!ck(-dx,a.x-r.x0)||!ck(dx,r.x1-a.x)||!ck(-dz,a.z-r.z0)||!ck(dz,r.z1-a.z)) return false;
+  return t1-t0>1e-4 && t0<1-1e-4 && t1>1e-4;
+}
+function findPath(a,b){
+  const obs=obstacles().filter(r=>!inside(a,r)&&!inside(b,r));
+  if(!obs.some(r=>segHits(a,b,r))) return [b.clone()];
+  const nodes=[a.clone()];
+  obstacles(0.45).forEach(r=>[[r.x0,r.z0],[r.x1,r.z0],[r.x1,r.z1],[r.x0,r.z1]].forEach(([x,z])=>{const v=new THREE.Vector3(x,0,z); if(!obs.some(o=>inside(v,o))) nodes.push(v);}));
+  nodes.push(b.clone());
+  const n=nodes.length, dist=Array(n).fill(Infinity), prev=Array(n).fill(-1), done=Array(n).fill(false); dist[0]=0;
+  for(let it=0;it<n;it++){
+    let u=-1; for(let i=0;i<n;i++) if(!done[i]&&(u<0||dist[i]<dist[u])) u=i;
+    if(u<0||dist[u]===Infinity) break; done[u]=true; if(u===n-1) break;
+    for(let v=0;v<n;v++){ if(done[v]||v===u) continue; if(obs.some(r=>segHits(nodes[u],nodes[v],r))) continue;
+      const d=dist[u]+nodes[u].distanceTo(nodes[v]); if(d<dist[v]){dist[v]=d;prev[v]=u;} }
+  }
+  if(prev[n-1]<0) return [b.clone()];
+  const path=[]; for(let v=n-1;v>0;v=prev[v]) path.unshift(nodes[v]);
+  return path;
+}
 function stepWalker(p,t,dt,target,face){
-  const ud=p.userData; const dx=target.x-p.position.x, dz=target.z-p.position.z, dist=Math.hypot(dx,dz);
-  const speed=ud.kid!==undefined?1.5:1.7;
+  const ud=p.userData;
+  if(!ud.goal||ud.goal.distanceTo(target)>0.05||(ud.repath-=dt)<0){ ud.goal=target.clone(); ud.path=findPath(p.position,target); ud.repath=0.6; }
+  let wp=ud.path&&ud.path.length?ud.path[0]:target;
+  let dx=wp.x-p.position.x, dz=wp.z-p.position.z, dist=Math.hypot(dx,dz);
+  if(dist<0.08&&ud.path&&ud.path.length>1){ud.path.shift(); wp=ud.path[0]; dx=wp.x-p.position.x; dz=wp.z-p.position.z; dist=Math.hypot(dx,dz);}
+  const speed=(ud.kid!==undefined?1.5:1.7)*SPEED;
   let walking=false;
   if(dist>0.06){
     const st=Math.min(dist,speed*dt); p.position.x+=dx/dist*st; p.position.z+=dz/dist*st; walking=true;
@@ -483,11 +521,10 @@ function stepWalker(p,t,dt,target,face){
   }else if(face){
     const ang=Math.atan2(face.x-p.position.x,face.z-p.position.z); p.rotation.y+= (((ang-p.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*4);
   }
-  const ph=t*9+ud.phase;
+  const ph=t*9*Math.sqrt(SPEED)+ud.phase;
   const sw=walking?Math.sin(ph)*0.7:0;
   ud.legs[0].rotation.x=sw; ud.legs[1].rotation.x=-sw; ud.arms[0].rotation.x=-sw*0.8; ud.arms[1].rotation.x=sw*0.8;
   p.position.y=walking?Math.abs(Math.sin(ph))*0.06:Math.max(0,Math.sin(t*2+ud.phase))*0.03;
-  // 裁判舉手
   if(!walking && (ud.role==='goal') && Math.sin(t*0.9+ud.phase)>0.96){ud.arms[1].rotation.x=-2.6;}
 }
 function resize(){
@@ -499,7 +536,8 @@ addEventListener('resize',resize);
 function loop(){
   requestAnimationFrame(loop);
   const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
-  if(playing && t-lastSwap>SWAP){cycle++;lastSwap=t; kids.forEach(k=>{if(kidStage(k)===0) k.position.copy(QSTART);});}
+  if(playing) sim+=dt*SPEED;
+  if(playing && sim-lastSwap>SWAP){cycle++;lastSwap=sim; kids.forEach(k=>{if(kidStage(k)===0) k.position.copy(QSTART);});}
   if(playing){
     people.forEach(p=>stepWalker(p,t,dt,targetOf(p),faceTarget(p)));
     kids.forEach(k=>stepWalker(k,t,dt,kidTarget(k),faceTarget(k)));
@@ -514,7 +552,7 @@ function loop(){
     o.userData.label.element.style.background=k==='B'?'#e7f0fa':'#f3f0ff';
   });
   if(selected){selRing.position.x=selected.position.x;selRing.position.z=selected.position.z;}
-  document.getElementById('status').textContent=`${PLAN[dayIdx].d} · 等候 → A 練習 → B 比賽 · ${playing?Math.max(0,Math.ceil(SWAP-(t-lastSwap)))+' 秒後下一組前進':'已暫停'}`;
+  document.getElementById('status').textContent=`${PLAN[dayIdx].d} · 等候 → A 練習 → B 比賽 · ${playing?Math.max(0,Math.ceil((SWAP-(sim-lastSwap))/SPEED))+' 秒後下一組前進':'已暫停'}`;
   controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
 }
 let showCtx=false;
