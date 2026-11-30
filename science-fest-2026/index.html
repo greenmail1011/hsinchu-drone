@@ -135,6 +135,16 @@
   @media (max-width:640px){.mxtool input{width:100%;margin-left:0}}
   .note{font-size:13px;color:var(--mute);margin-top:10px}
   footer{margin-top:40px;font-size:13px;color:var(--mute);text-align:center}
+  .v3d-days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .v3d-days button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+  .v3d-days button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .v3d-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:6px}
+  .v3d-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .v3d-roles{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:12px}
+  .v3d-roles div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;background:#faf9f6}
+  .v3d-roles b{display:block;font-size:14px}
+  .v3d-roles .who{color:var(--brand);font-weight:700}
+  .v3d-roles .who.sub{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -155,6 +165,7 @@
   </div>
   <div class="wrap chips">
     <a href="#schedule">👥 人力安排</a>
+    <a href="#venue3d">🗺 場地分工圖</a>
     <a href="#roster">📝 排班名單</a>
     <a href="#todo">待辦</a>
     <a href="#logistics">🍱 後勤（便當・設備）</a>
@@ -195,6 +206,21 @@
   <h3 style="margin:22px 0 8px;font-size:16px">每日細節（場次與名單）</h3>
   <div class="days" id="days"></div>
   <p class="note">排班版本：11/30 理事長更新。平日已全部排滿；週末 12/5、12/6 名單各 6 人，攤位人選待理事長確認。工作費：平日半天 1,000 元、平日全天 1,600 元、假日全天 2,000 元（每人每天）。標「待補」的是還沒排到人的名額。平日只有室內；攤位只有週六、日需要人力。工作人員便當與主辦方一起準備。</p>
+</section>
+
+<section id="venue3d">
+  <h2><span class="n">圖</span>場地分工 3D 示意圖</h2>
+  <div class="card">
+    <div class="v3d-days" id="v3d-days"></div>
+    <svg id="v3d" viewBox="0 0 760 450" role="img" aria-label="無人機足球體驗場地分工示意圖" style="width:100%;height:auto;display:block"></svg>
+    <div class="v3d-legend">
+      <span><i style="background:#0b5cad"></i>主要工作（炳富、歐愷、鉢卿）</span>
+      <span><i style="background:#2b8a3e"></i>輔助工作</span>
+      <span><i style="background:#e8590c"></i>待確認</span>
+    </div>
+    <div class="v3d-roles" id="v3d-roles"></div>
+    <p class="note" id="v3d-note"></p>
+  </div>
 </section>
 
 <section id="roster">
@@ -501,6 +527,100 @@ function run(){
 q.addEventListener("input",run);
 const pq=new URLSearchParams(location.search).get("q"); if(pq){q.value=pq;run();}
 document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>{q.value=b.dataset.q;run();window.scrollTo({top:document.querySelector("main").offsetTop-160,behavior:"smooth"});});
+
+// ===== 3D venue =====
+(function(){
+const ROLE={
+  cmd:{t:"總指揮・安全",d:"安全講解、控場、對主辦與館方"},
+  tech:{t:"技術・飛控",d:"開機配對、故障排除、充電排程"},
+  teach:{t:"主裁判・教學",d:"操作教學、主持比賽、判分"},
+  safe:{t:"場邊安全",d:"守出入口、不靠近網子、撿球計時"},
+  reg:{t:"報到・器材・電池",d:"核對人數、6 人一組、發收器材、換電池"},
+  booth:{t:"戶外攤位",d:"科學市集攤位（週末）"}
+};
+const CORE=["炳富","歐愷","鉢卿"];
+const wd=(safe,reg)=>({cmd:["炳富"],tech:["歐愷"],teach:["鉢卿"],safe,reg});
+const PLAN=[
+  {d:"12/2",w:"三",r:wd(["家怡"],["澔平"])},
+  {d:"12/3",w:"四",r:{cmd:["炳富"],tech:["歐愷（上午）","炳富兼（下午）"],teach:["鉢卿"],safe:["澔平"],reg:["玫昉","家怡（下午）"]},note:"歐愷只到上午，下午技術由炳富兼任；開場前請歐愷把電池充電順序貼在充電區。"},
+  {d:"12/4",w:"五",r:wd(["家怡"],["澔平"])},
+  {d:"12/5",w:"六",r:{cmd:["炳富"],tech:["歐愷"],teach:["炳富兼"],safe:["柏宏","廷宇"],reg:["湘昀","合治"],booth:["待確認"]},note:"週末鉢卿不在，教學由炳富兼任；建議事先請鉢卿教柏宏或湘昀固定的教學說法。攤位人選待理事長確認，若從 6 人中抽人，建議抽廷宇。"},
+  {d:"12/6",w:"日",r:{cmd:["炳富"],tech:["歐愷"],teach:["炳富兼"],safe:["柏宏","廷宇"],reg:["湘昀","合治"],booth:["待確認"]},note:"週末鉢卿不在，教學由炳富兼任；攤位人選待理事長確認。"},
+  {d:"12/8",w:"二",r:wd(["家怡"],["澔平"])},
+  {d:"12/9",w:"三",r:wd(["金瑩"],["玫昉"]),note:"上午體驗 08:00–12:00；下午 13:00–17:00 撤展由炳富指揮、歐愷清點打包，金瑩（到 14:00）、玫昉協助搬運。"}
+];
+const S=21, OX=300, OY=40;
+const P=(x,y,z=0)=>[OX+(x-y)*0.866*S, OY+(x+y)*0.5*S - z*S];
+const pts=a=>a.map(p=>P(...p).map(v=>v.toFixed(1)).join(",")).join(" ");
+const poly=(a,fill,stroke,extra="")=>`<polygon points="${pts(a)}" fill="${fill}" stroke="${stroke}" stroke-width="1" ${extra}/>`;
+const line=(a,b,stroke,w=1,extra="")=>{const p=P(...a),q=P(...b);return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;};
+const txt=(x,y,z,t,size=12,fill="#667085",weight=500)=>{const p=P(x,y,z);return `<text x="${p[0]}" y="${p[1]}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="middle">${t}</text>`;};
+let LABELS=[];
+function cage(x0,y0,w,d,h,label){
+  let g="";
+  g+=poly([[x0,y0,0],[x0+w,y0,0],[x0+w,y0+d,0],[x0,y0+d,0]],"#e7f0fa","#0b5cad");
+  g+=poly([[x0,y0,0],[x0,y0+d,0],[x0,y0+d,h],[x0,y0,h]],"rgba(11,92,173,.06)","rgba(11,92,173,.45)");
+  g+=poly([[x0,y0,0],[x0+w,y0,0],[x0+w,y0,h],[x0,y0,h]],"rgba(11,92,173,.06)","rgba(11,92,173,.45)");
+  for(let i=1;i<6;i++){g+=line([x0+w*i/6,y0,0],[x0+w*i/6,y0,h],"rgba(11,92,173,.18)");}
+  for(let i=1;i<3;i++){g+=line([x0,y0+d*i/3,0],[x0,y0+d*i/3,h],"rgba(11,92,173,.18)");}
+  g+=line([x0+w,y0+d,0],[x0+w,y0+d,h],"rgba(11,92,173,.45)");
+  g+=line([x0+w,y0,0],[x0+w,y0,h],"rgba(11,92,173,.45)");
+  g+=line([x0,y0+d,0],[x0,y0+d,h],"rgba(11,92,173,.45)");
+  g+=poly([[x0,y0,h],[x0+w,y0,h],[x0+w,y0+d,h],[x0,y0+d,h]],"rgba(11,92,173,.04)","rgba(11,92,173,.45)");
+  [[x0+w*.3,y0+d*.4],[x0+w*.55,y0+d*.6],[x0+w*.75,y0+d*.35]].forEach(([a,b])=>{const p=P(a,b,1.2);g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffd8a8" stroke="#e8590c"/>`;});
+  LABELS.push(txt(x0+w/2,y0+d/2,3.6,label,13,"#0b5cad",700));
+  return g;
+}
+function pin(x,y,role,names){
+  const p=P(x,y,0), top=P(x,y,2.6);
+  const isCore=names.some(n=>CORE.some(c=>n.startsWith(c)));
+  const tbc=names.some(n=>n.includes("待確認"));
+  const col=tbc?"#e8590c":isCore?"#0b5cad":"#2b8a3e";
+  const label=names.join("、");
+  const w=Math.max(ROLE[role].t.length*12, label.length*14.5)+20;
+  let g=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="4.5" fill="${col}" opacity=".25"/>`;
+  g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${top[0]}" y2="${top[1]+18}" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+  g+=`<circle cx="${p[0]}" cy="${p[1]-2}" r="5" fill="${col}"/>`;
+  g+=`<g transform="translate(${top[0]-w/2},${top[1]-22})"><rect width="${w}" height="40" rx="8" fill="#fff" stroke="${col}" stroke-width="1.5"/><text x="${w/2}" y="15" font-size="11" fill="#667085" text-anchor="middle">${ROLE[role].t}</text><text x="${w/2}" y="32" font-size="14" font-weight="700" fill="${col}" text-anchor="middle">${label}</text></g>`;
+  return g;
+}
+function draw(i){
+  const day=PLAN[i], r=day.r;
+  let g=""; LABELS=[];
+  g+=poly([[0,0,0],[23,0,0],[23,14,0],[0,14,0]],"#f5f3ee","#c8c2b4");
+  g+=poly([[19,0.5,0],[22.5,0.5,0],[22.5,7,0],[19,7,0]],"#fff1e6","#e8590c",'stroke-dasharray="5 3"');
+  LABELS.push(txt(20.75,8.2,0,"充電區・技術桌（不開放）",11,"#e8590c",700));
+  for(let k=0;k<3;k++){const q=P(19.8+k*0.9,1.6,0.6);g+=`<rect x="${q[0]-7}" y="${q[1]-4}" width="14" height="8" rx="2" fill="#e8590c" opacity=".7"/>`;}
+  g+=poly([[19.6,4.8,0],[22,4.8,0],[22,6.4,0],[19.6,6.4,0]],"#e4e0d6","#98a2b3");
+  g+=cage(2,2,6,3,3,"A 場 6×3×3 m");
+  g+=cage(11,2,6,3,3,"B 場 6×3×3 m");
+  g+=poly([[1,11.5,0],[6,11.5,0],[6,13.5,0],[1,13.5,0]],"#e9f7ec","#2b8a3e");
+  LABELS.push(txt(3.5,14.6,0,"入口・報到",11,"#2b8a3e",700));
+  g+=poly([[9,10.5,0],[13,10.5,0],[13,13,0],[9,13,0]],"#f2f4f7","#98a2b3",'stroke-dasharray="4 3"');
+  LABELS.push(txt(11,14,0,"觀賽・等候區",11,"#667085",700));
+  const sp=r.safe.length>1?[[5,7.2],[14,7.2]]:[[9.5,7.6]];
+  g+=pin(9.5,3.5,"teach",r.teach);
+  g+=pin(20.75,4,"tech",r.tech);
+  if(r.safe.length>1){g+=pin(5,7.2,"safe",[r.safe[0]]);g+=pin(14,7.2,"safe",[r.safe[1]]);}
+  else g+=pin(9.5,7.6,"safe",r.safe);
+  g+=pin(3.5,12.5,"reg",r.reg);
+  g+=pin(17,11.5,"cmd",r.cmd);
+  if(r.booth){g+=pin(8.5,13.3,"booth",r.booth);LABELS.push(txt(8.5,15,0,"← 往戶外攤位",11,"#e8590c",700));}
+  document.getElementById("v3d").innerHTML=g+LABELS.join("");
+  document.querySelectorAll("#v3d-days button").forEach((b,k)=>b.classList.toggle("on",k===i));
+  document.getElementById("v3d-roles").innerHTML=Object.keys(ROLE).filter(k=>r[k]).map(k=>{
+    const core=r[k].some(n=>CORE.some(c=>n.startsWith(c)));
+    return `<div><b>${ROLE[k].t}</b><span class="who ${core?"":"sub"}">${r[k].join("、")}</span><br><span style="color:var(--mute)">${ROLE[k].d}</span></div>`;}).join("");
+  document.getElementById("v3d-note").textContent=day.note||"";
+}
+document.getElementById("v3d-days").innerHTML=PLAN.map((x,i)=>`<button type="button" data-i="${i}">${x.d}（${x.w}）</button>`).join("");
+document.querySelectorAll("#v3d-days button").forEach(b=>b.onclick=()=>draw(+b.dataset.i));
+const today=(new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"})));
+const ts=(today.getMonth()+1)+"/"+today.getDate();
+const idx=PLAN.findIndex(x=>x.d===ts);
+const qd=new URLSearchParams(location.search).get("day");const qi=qd?PLAN.findIndex(x=>x.d===qd):-1;
+draw(qi>=0?qi:(idx>=0?idx:0));
+})();
 </script>
 </body>
 </html>
