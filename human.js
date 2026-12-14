@@ -9,7 +9,7 @@
   };
   if (!key) return;
   window.hcHumanReady = () => {
-    ['apply-form', 'contact-form'].forEach((fid) => {
+    ['member-form', 'contact-form'].forEach((fid) => {
       const form = document.getElementById(fid);
       if (!form) return;
       const box = document.createElement('div');
