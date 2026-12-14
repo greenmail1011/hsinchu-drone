@@ -176,10 +176,10 @@
     if (j.dup) {
       document.getElementById('mf-done-title').textContent = '你之前已經送出過入會申請';
       document.getElementById('mf-done-text').innerHTML = '申請編號：<b>' + esc(j.no) + '</b>　目前狀態：<b>' + esc(j.status || '待審核') +
-        '</b><br>不用重複申請，我們會用你留的手機與你聯繫。';
+        '</b><br>不用重複申請，我們會以 E-mail 或手機與你聯繫。';
     } else {
       document.getElementById('mf-done-text').innerHTML = esc(d.name) + ' 你好，你的申請編號是 <b>' + esc(j.no) +
-        '</b>。<br>理事會審查通過後，我們會打 <b>' + esc(d.phone) + '</b> 與你聯繫。' +
+        '</b>。<br>理事會審查通過後，我們會以 E-mail' + (d.email ? '（<b>' + esc(d.email) + '</b>）' : ' ') + '或手機（<b>' + esc(d.phone) + '</b>）與你聯繫。' +
         (j.mailed ? '<br>確認信已寄到 <b>' + esc(d.email) + '</b>（沒收到請看一下垃圾郵件匣）。' : '');
     }
     box.hidden = false;
