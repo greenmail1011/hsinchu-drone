@@ -3305,11 +3305,13 @@
     var api = (window.HCD_MEMBER || {}).API_URL;
     var v = function (n) { return ((f.elements[n] || {}).value || '').trim(); };
     err.style.display = 'none';
+    var human = window.HCHuman && HCHuman.on ? HCHuman.token(f) : '';
+    if (window.HCHuman && HCHuman.on && !human) { err.textContent = '請先完成真人驗證。'; err.style.display = 'block'; return; }
     if (!api) { err.textContent = '系統設定中，請先來電 03-540-3463。'; err.style.display = 'block'; return; }
     var old = btn.textContent; btn.disabled = true; btn.textContent = '送出中…';
     try {
       var r = await fetch(api, { method: 'POST', credentials: 'omit', redirect: 'follow',
-        body: JSON.stringify({ action: 'contact', name: v('name'), tel: v('tel'), email: v('email'), topic: v('topic') || '其他', msg: v('msg'), website: v('website') }) });
+        body: JSON.stringify({ action: 'contact', name: v('name'), tel: v('tel'), email: v('email'), topic: v('topic') || '其他', msg: v('msg'), website: v('website'), turnstile: human }) });
       var j = await r.json();
       if (!j.ok) throw new Error(j.error || 'fail');
       f.reset();
@@ -3317,9 +3319,10 @@
     } catch (ex) {
       err.textContent = ex.message === 'email' ? 'Email 格式好像不對，請再確認一下。'
         : ex.message === 'missing' ? '請填寫姓名和訊息內容。'
+        : ex.message === 'human' ? '真人驗證沒有通過，請再驗證一次。'
         : '送出失敗，請稍後再試，或來電 03-540-3463。';
       err.style.display = 'block';
-    } finally { btn.disabled = false; btn.textContent = old; }
+    } finally { btn.disabled = false; btn.textContent = old; if (window.HCHuman) HCHuman.reset(f); }
   }
 
   function closeModal() { document.getElementById('modal').classList.remove('show'); }
@@ -3674,7 +3677,8 @@
 </script>
 <script type="module" src="about-gallery.js"></script>
 <script src="lightbox.js?v=1" defer></script>
-<script src="member-config.js?v=2"></script>
-<script src="membership.js?v=2" defer></script>
+<script src="member-config.js?v=3"></script>
+<script src="human.js?v=1" defer></script>
+<script src="membership.js?v=3" defer></script>
 </body>
 </html>

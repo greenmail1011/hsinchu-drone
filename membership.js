@@ -149,17 +149,23 @@
     if (!CFG.API_URL) { errBox.textContent = '線上申請系統尚未開放，請來電 ' + (CFG.PHONE || '') + ' 洽詢'; return; }
     d.signature = signaturePng();
     d.action = 'apply';
+    if (window.HCHuman && HCHuman.on) {
+      d.turnstile = HCHuman.token(form);
+      if (!d.turnstile) { errBox.textContent = '請先完成真人驗證'; return; }
+    }
     btn.disabled = true; btn.textContent = '送出中…'; errBox.textContent = '';
     try {
       const r = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify(d), credentials: 'omit', redirect: 'follow' });
       const j = await r.json();
       if (j.ok) return done(j, d);
       if (j.error === 'invalid') return showBad(j.fields || []);
+      if (j.error === 'human') { errBox.textContent = '真人驗證沒有通過，請再驗證一次'; return; }
       errBox.textContent = j.error === 'busy' ? '目前申請人數較多，請稍後再試' : '送出失敗，請稍後再試或來電 ' + (CFG.PHONE || '');
     } catch (err) {
       errBox.textContent = '網路連線有問題，送出失敗，請稍後再試';
     } finally {
       btn.disabled = false; btn.textContent = '送出入會申請';
+      if (window.HCHuman) HCHuman.reset(form);
     }
   });
 
