@@ -514,7 +514,7 @@ function buildDrone(){
 
 /* ---------- ① 飛行姿態 ---------- */
 let V1=null,V2=null,webglOK=true;
-try{V1=makeViewer($('c1'),{th:0.55,ph:0.32,dist:10.5,target:[0,1.9,0]});V2=makeViewer($('c2'),{th:0.6,ph:0.3,dist:12.5,target:[0,0.2,0]});}
+try{V1=makeViewer($("c1"),{th:0.6,ph:0.78,dist:8,target:[0,1.9,0]});V2=makeViewer($('c2'),{th:0.6,ph:0.3,dist:12.5,target:[0,0.2,0]});}
 catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTML='<div style="padding:24px;color:#c9740a">此瀏覽器無法使用 WebGL，請改用較新的 Chrome／Edge／Safari 開啟。</div>')}
 
 const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,2.6,0),vel:new THREE.Vector3(),t:0};
@@ -783,7 +783,7 @@ function updateSticks(dt){
 /* ---------- 教學情境 ---------- */
 const SW_IDS=['oFlow','oVortex','oGround','oCage','oThrust','oLab'];
 const SCENES={
- att:{sw:[0,0,0,0,1,1],cam:{th:.55,ph:.42,dist:7,t:[0,3.0,0]},cmd:'hover',pos:[0,3.2,0]},
+ att:{sw:[0,0,0,0,1,1],cam:{th:.6,ph:.78,dist:7.5,t:[0,3.0,0]},cmd:'hover',pos:[0,3.2,0]},
  flow:{sw:[1,0,0,0,0,1],cam:{th:.5,ph:.16,dist:9.5,t:[0,2.0,0]},cmd:'hover',pos:[0,3.6,0]},
  ground:{sw:[1,0,1,0,0,0],cam:{th:1.5708,ph:.05,dist:9,t:[0,.9,0]},cmd:'down',pos:[0,3.2,0]},
  vortex:{sw:[1,1,1,0,0,0],cam:{th:.8,ph:.32,dist:9.5,t:[-2.3,1.2,-2.3]},cmd:'hover',pos:[-2.2,2.4,-2.2]},
