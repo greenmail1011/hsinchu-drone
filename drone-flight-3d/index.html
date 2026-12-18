@@ -173,6 +173,7 @@ main{margin-top:8px}
 @media(max-width:900px){.stage{height:max(300px,56vh)}}
 /* ---- 手機版：舞台優先、情境與開關改成可橫向滑動的單列 ---- */
 @media(max-width:600px){
+body{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
  header{padding:8px 58px 0 12px;min-height:46px}
  header h1{font-size:14.5px}header p{display:none}
  header .logo{height:40px}
@@ -209,7 +210,7 @@ main{margin-top:8px}
 <div class="grid">
   <div class="stage" id="stage1">
     <canvas id="c1"></canvas>
-    <div class="hud" id="hud"></div>
+    
     <div class="rc" id="rc" title="遙控器搖桿（美國手 Mode 2）：用滑鼠或手指拖曳">
       <svg viewBox="0 0 260 110" width="230" height="97" role="img" aria-label="遙控器搖桿示意：左搖桿控制油門與偏航，右搖桿控制前後與左右">
         <rect x="2" y="2" width="256" height="106" rx="26" fill="#fff" stroke="#c3cee0" stroke-width="2"/>
@@ -230,6 +231,7 @@ main{margin-top:8px}
   <div class="panel">
     <h3>目前動作　<small style="font-weight:400;color:var(--mute)">（用舞台下方的搖桿推推看）</small></h3>
     <label class="hold"><input type="checkbox" id="oHold"> 放開搖桿後保持動作</label>
+<label style="display:block;font-size:13px;margin:4px 0"><input type="checkbox" id="oStay" checked> 原地姿態（機身只傾斜／旋轉，不飄走）</label>
     <div class="why" id="why"></div>
     <div class="fun" id="fun">
       <div class="fun-h">💡 小知識：哆啦A夢的「竹蜻蜓」，戴上去身體會怎樣？</div>
@@ -293,7 +295,6 @@ main{margin-top:8px}
 .nav2 button{flex:1;background:#e9f0fa;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
 .note{background:#fff6df;border:1px solid #e6cf8c;color:#7a5600;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
 </style>
-<div class="note">說明：Facebook／Instagram 的 Reels 連結無法由我讀取（站方不允許），以下是依一般球框式足球無人機結構整理的「通用拆解流程」。請對照你的影片與實機（卡榫／螺絲位置、電池固定方式）微調文字。</div>
 <div class="grid">
   <div class="stage" id="stage2">
     <canvas id="c2"></canvas>
@@ -403,6 +404,18 @@ function makeViewer(canvas,cfg){
 
 /* ---------- 建立無人機 ---------- */
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},o));
+function makeBlade(R,r0,cMax,cRoot,twistRoot,twistTip){
+  const NR=14,NC=8,pos=[],idx=[],D=Math.PI/180;
+  const row=(side)=>{const base=pos.length/3;
+    for(let i=0;i<=NR;i++){const t=i/NR,r=r0+(R-r0)*t;
+      let c=cRoot+(cMax-cRoot)*Math.sin(Math.min(1,t/.7)*Math.PI/2);if(t>.7)c=cMax*Math.sqrt(Math.max(0,1-Math.pow((t-.7)/.3,2)*.85));c=Math.max(c,.02);
+      const th=(twistRoot+(twistTip-twistRoot)*Math.pow(t,.7))*D;
+      for(let j=0;j<=NC;j++){const u=j/NC,zc=(u-.35)*c,cam=Math.sin(Math.PI*u)*c*.09,thk=Math.sin(Math.PI*u)*c*.035*(1-t*.5),yy=cam+side*thk;
+        pos.push(r,yy*Math.cos(th)+zc*Math.sin(th),zc*Math.cos(th)-yy*Math.sin(th))}}
+    return base};
+  const a=row(1),b=row(-1),W=NC+1;
+  for(const [base,flip] of [[a,0],[b,1]])for(let i=0;i<NR;i++)for(let j=0;j<NC;j++){const p=base+i*W+j;flip?idx.push(p,p+1,p+W,p+1,p+W+1,p+W):idx.push(p,p+W,p+1,p+1,p+W,p+W+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
 function buildDrone(){
   const A=0.75, XZ=[[-A,-A],[A,-A],[-A,A],[A,A]];
   const g=new THREE.Group(), P={motors:[],props:[],spin:[],discs:[],rings:[],turn:[],tspin:[]};
@@ -411,30 +424,64 @@ function buildDrone(){
   [45,-45].forEach(d=>{const b=new THREE.Mesh(new THREE.BoxGeometry(2.12,0.07,0.14),M(0x2b3550));b.rotation.y=THREE.MathUtils.degToRad(d);P.frame.add(b)});
   P.frame.add(new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.5),M(0x39456a)));
   const nose=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.22),M(0xff5a5f,{emissive:0x551014}));nose.position.set(0,.06,-.5);P.frame.add(nose);
-  // 飛控板
+  // 飛控板（FC＋ESC 疊板：PCB、晶片、排針、USB、螺絲柱、天線線）
   P.board=new THREE.Group();
-  const bd=new THREE.Mesh(new THREE.BoxGeometry(.7,.05,.7),M(0x1f8f5a));bd.position.y=.11;P.board.add(bd);
-  const chip=new THREE.Mesh(new THREE.BoxGeometry(.22,.05,.22),M(0x111111));chip.position.y=.16;P.board.add(chip);
-  // 電池
+  const bd=new THREE.Mesh(new THREE.BoxGeometry(.7,.035,.7),M(0x14304a,{roughness:.4}));bd.position.y=.11;P.board.add(bd);
+  const bd2=new THREE.Mesh(new THREE.BoxGeometry(.64,.03,.64),M(0x1b6b4a,{roughness:.4}));bd2.position.y=.16;P.board.add(bd2);
+  const chip=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.2),M(0x111111));chip.position.set(-.08,.2,.04);P.board.add(chip);
+  const imu=new THREE.Mesh(new THREE.BoxGeometry(.1,.03,.1),M(0x222222));imu.position.set(.14,.2,-.1);P.board.add(imu);
+  for(let k=0;k<5;k++){const c=new THREE.Mesh(new THREE.BoxGeometry(.07,.03,.05),M(0xd9d9d9,{metalness:.7}));c.position.set(-.25+k*.1,.2,.26);P.board.add(c)}
+  const usb=new THREE.Mesh(new THREE.BoxGeometry(.16,.06,.1),M(0xbfc5cf,{metalness:.8}));usb.position.set(0,.2,-.3);P.board.add(usb);
+  [[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(([x,z])=>{const st=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.14,8),M(0xd4a017,{metalness:.8}));st.position.set(x,.14,z);P.board.add(st)});
+  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.5,6),M(0x111111));ant.rotation.z=Math.PI/2;ant.position.set(.4,.2,.2);P.board.add(ant);
+  // 電池（LiPo：軟包電芯＋標籤＋束帶＋電源線與插頭）
   P.battery=new THREE.Group();
-  const bt=new THREE.Mesh(new THREE.BoxGeometry(.5,.24,.95),M(0xe8912d));bt.position.y=-.2;P.battery.add(bt);
-  const bs=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.5),M(0x222222));bs.position.y=-.2;P.battery.add(bs);
-  // 球框
+  const bt=new THREE.Mesh(new THREE.BoxGeometry(.5,.22,.95),M(0x24324a,{roughness:.7,metalness:.05}));bt.position.y=-.2;P.battery.add(bt);
+  const lb=new THREE.Mesh(new THREE.BoxGeometry(.52,.1,.6),M(0xe8912d,{roughness:.6}));lb.position.set(0,-.2,.05);P.battery.add(lb);
+  const strap=new THREE.Mesh(new THREE.BoxGeometry(.54,.26,.06),M(0x111111));strap.position.set(0,-.2,-.25);P.battery.add(strap);
+  [[.04,0xd33a2c],[-.04,0x151515]].forEach(([x,c])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.3,6),M(c));w.rotation.x=Math.PI/2;w.position.set(x,-.2,-.62);P.battery.add(w)});
+  const xt=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,.12),M(0xe5c01a));xt.position.set(0,-.2,-.8);P.battery.add(xt);
+  // 球框：足球（截角二十面體）結構，黑白碳纖／塑膠桿件
   const lm=()=>new THREE.LineBasicMaterial({color:0x5b7fa8,transparent:true,opacity:.55});
   P.cageTop=new THREE.Group();P.cageBot=new THREE.Group();
-  P.cageTop.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1.85,20,8,0,Math.PI*2,0,Math.PI/2)),lm()));
-  P.cageBot.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1.85,20,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),lm()));
-  const eq=new THREE.Mesh(new THREE.TorusGeometry(1.85,.03,6,48),M(0x5b7fa8));eq.rotation.x=Math.PI/2;P.cageTop.add(eq);
+  {const f=(1+Math.sqrt(5))/2,V=[];
+   const cyc=(a,b,c)=>[[a,b,c],[b,c,a],[c,a,b]];
+   [[0,1,3*f],[1,2+f,2*f],[f,2,2*f+1]].forEach(t=>{cyc(...t).forEach(p=>{for(let sx=-1;sx<=1;sx+=2)for(let sy=-1;sy<=1;sy+=2)for(let sz=-1;sz<=1;sz+=2){const q=[p[0]*sx,p[1]*sy,p[2]*sz];if(!V.some(v=>Math.hypot(v[0]-q[0],v[1]-q[1],v[2]-q[2])<1e-6))V.push(q)}})});
+   const R=1.85,sc=R/Math.hypot(...V[0]),cm=M(0x3a4560,{roughness:.5});
+   const up=new THREE.Vector3(0,1,0);
+   for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){
+     const d=Math.hypot(V[i][0]-V[j][0],V[i][1]-V[j][1],V[i][2]-V[j][2]);if(Math.abs(d-2)>1e-4)continue;
+     const a=new THREE.Vector3(...V[i]).multiplyScalar(sc),b=new THREE.Vector3(...V[j]).multiplyScalar(sc),len=a.distanceTo(b);
+     const r=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,len,5),cm);
+     r.position.copy(a).add(b).multiplyScalar(.5);r.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
+     (r.position.y>=0?P.cageTop:P.cageBot).add(r)}
+   // 沿用：children[0] 供開關控制可見度，故先放一個空群組
+   [P.cageTop,P.cageBot].forEach(c=>{const rods=new THREE.Group();[...c.children].forEach(k=>rods.add(k));c.add(rods);c.children.unshift(c.children.pop())});
+  }
   // 馬達與槳
   XZ.forEach(([x,z],i)=>{
-    const m=new THREE.Group();
-    const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.26,16),M(0x8a93a8));m.add(cyl);
+    const m=new THREE.Group(),dirc=MOTORS[i].dir>0?0xffb454:0x5cc8ff;
+    // 外轉子無刷馬達：安裝底板＋定子座＋鐘形外殼（散熱槽、磁鐵）＋軸＋三條相線
+    const mb=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.025,24),M(0x2a2f3a,{metalness:.5}));mb.position.y=-.125;m.add(mb);
+    for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,sc=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.03,8),M(0xc9ced8,{metalness:.9,roughness:.3}));sc.position.set(Math.cos(a)*.16,-.12,Math.sin(a)*.16);m.add(sc)}
+    const sb=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.07,16),M(0x7d8596,{metalness:.8,roughness:.35}));sb.position.y=-.08;m.add(sb);
+    const bell=new THREE.Group();bell.position.y=.02;
+    const bw=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.17,28,1,true),M(0x9aa3b5,{metalness:.85,roughness:.28,side:THREE.DoubleSide}));bell.add(bw);
+    const bc=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.02,28),M(0xb6bdcc,{metalness:.85,roughness:.25}));bc.position.y=.085;bell.add(bc);
+    for(let k=0;k<6;k++){const a=k*Math.PI/3,sl=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.04),M(0x151922));sl.rotation.y=-a;sl.position.set(Math.cos(a)*.09,.097,Math.sin(a)*.09);bell.add(sl)}
+    const rg=new THREE.Mesh(new THREE.TorusGeometry(.14,.008,6,28),M(0x4b5263,{metalness:.7}));rg.rotation.x=Math.PI/2;rg.position.y=-.08;bell.add(rg);
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.22,10),M(0xe0e4ea,{metalness:.95,roughness:.2}));sh.position.y=.18;bell.add(sh);
+    m.add(bell);
+    [0xd33a2c,0xe5c01a,0x2f6fd8].forEach((c,k)=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.22,6),M(c));w.rotation.z=Math.PI/2;w.position.set((x>0?-.18:.18),-.13,(k-1)*.03);m.add(w)});
     m.position.set(x,.05,z);P.motors.push(m);
     const p=new THREE.Group();p.position.set(x,.3,z);
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.06,12),M(0xdddddd));p.add(hub);
+    // 螺旋槳：3 葉、扭轉＋錐形弦長＋翼剖面弧度；轂＋鎖固螺帽
     const sp=new THREE.Group();
-    const bl=new THREE.Mesh(new THREE.BoxGeometry(1.0,.02,.11),M(MOTORS[i].dir>0?0xffb454:0x5cc8ff));sp.add(bl);
-    const tip=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0xffffff,{emissive:0x888888}));tip.position.x=.5;sp.add(tip);
+    const NB=3,bladeGeo=makeBlade(.5,.07,.13,.07,38,14);
+    const pm=M(dirc,{roughness:.35,metalness:.05,transparent:true,opacity:.93,side:THREE.DoubleSide});
+    for(let k=0;k<NB;k++){const bl=new THREE.Mesh(bladeGeo,pm);bl.rotation.y=k*2*Math.PI/NB;if(MOTORS[i].dir<0)bl.scale.z=-1;sp.add(bl)}
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.05,16),M(0x2a2f3a,{metalness:.5}));hub.position.y=0;sp.add(hub);
+    const nut=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.04,6),M(0xc9ced8,{metalness:.9,roughness:.3}));nut.position.y=.04;sp.add(nut);
     p.add(sp);P.spin.push(sp);
     const disc=new THREE.Mesh(new THREE.CircleGeometry(.52,32),new THREE.MeshBasicMaterial({color:0x6a8fb8,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));
     disc.rotation.x=-Math.PI/2;disc.position.y=.01;p.add(disc);P.discs.push(disc);
@@ -455,7 +502,7 @@ function buildDrone(){
 
 /* ---------- ① 飛行姿態 ---------- */
 let V1=null,V2=null,webglOK=true;
-try{V1=makeViewer($('c1'),{th:0.55,ph:0.32,dist:10.5,target:[0,1.9,0]});V2=makeViewer($('c2'),{th:0.6,ph:0.3,dist:14,target:[0.4,0.3,0]});}
+try{V1=makeViewer($('c1'),{th:0.55,ph:0.32,dist:10.5,target:[0,1.9,0]});V2=makeViewer($('c2'),{th:0.6,ph:0.3,dist:12.5,target:[0,0.2,0]});}
 catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTML='<div style="padding:24px;color:#c9740a">此瀏覽器無法使用 WebGL，請改用較新的 Chrome／Edge／Safari 開啟。</div>')}
 
 const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,2.6,0),vel:new THREE.Vector3(),t:0};
@@ -626,6 +673,7 @@ function updateFlight(dt){
   const G=6,thr=T/.5*(1+.6*gnd*gnd);
   const acc=new THREE.Vector3(tmpV.x*G*thr,tmpV.y*G*thr-G,tmpV.z*G*thr);
   F.vel.addScaledVector(acc,dt);F.vel.multiplyScalar(1-Math.min(1,dt*1.1));
+  if($('oStay').checked){F.vel.x=F.vel.z=0;F.pos.x+=(0-F.pos.x)*Math.min(1,dt*4);F.pos.z+=(0-F.pos.z)*Math.min(1,dt*4)}
   F.pos.addScaledVector(F.vel,dt);
   const B=3.0;
   if(F.pos.x>B||F.pos.x<-B){F.pos.x=clamp(F.pos.x,-B,B);F.vel.x*=-.2}
@@ -637,7 +685,7 @@ function updateFlight(dt){
   const spd=parseFloat($('sSpd').value),wd=parseFloat($('sWid').value)*.008;$('vWid').textContent=$('sWid').value;$('vSpd').textContent=spd.toFixed(1)+'x';
   const flowOn=$('oFlow').checked,thOn=$('oThrust').checked,labOn=$('oLab').checked;
   const cOn=$('oCage').checked,ct=D1.P.cageTop,cb=D1.P.cageBot;
-  ct.children[0].visible=cb.children[0].visible=ct.children[1].visible=cOn;
+  ct.children[0].visible=cb.children[0].visible=cOn;
   D1.g.updateMatrixWorld(true);FF.userData.update(dt,u,spd,wd,gnd,flowOn,oG,$('oVortex').checked);
   for(let i=0;i<4;i++){
     const dir=MOTORS[i].dir,d=u[i]-BASE;
@@ -658,7 +706,6 @@ function updateFlight(dt){
       l.textContent=`${MOTORS[i].n} ${dir>0?'↺逆':'↻順'} ${Math.round(u[i]*100)}%`}
   }
   const pd=THREE.MathUtils.radToDeg(F.pitch),rd=THREE.MathUtils.radToDeg(F.roll);
-  $('hud').innerHTML=`俯仰 <b>${Math.abs(pd).toFixed(0)}°</b> ${Math.abs(pd)<1?'水平':pd<0?'低頭（往前）':'抬頭（往後）'}<br>橫滾 <b>${Math.abs(rd).toFixed(0)}°</b> ${Math.abs(rd)<1?'水平':rd>0?'左側低（往左）':'右側低（往右）'}<br>偏航速度 <b>${(yT*8*57.3).toFixed(0)}°/s</b> ${Math.abs(yT)<.01?'':yT>0?'逆時針':'順時針'}<br>離地 <b>${(F.pos.y-1.85).toFixed(1)}</b> m${gnd>.05?`<br><b style="color:#c9740a">地面效應</b> 升力 +${(60*gnd*gnd).toFixed(0)}%（示意放大）`:''}`;
 }
 
 /* ---------- 無人機音效（Web Audio 合成：四顆馬達各一組振盪器＋氣流噪音） ---------- */
