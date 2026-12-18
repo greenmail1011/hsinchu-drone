@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>足球無人機｜3D 飛行原理與拆解教室</title>
+<meta name="claude:search" content="足球無人機教學用互動 3D 網頁。可用按鈕或四顆馬達滑桿操控球框無人機，觀看螺旋槳轉向、氣流（下洗氣流與螺旋氣旋）如何造成俯仰、橫滾、偏航與升降；另有分步驟的 3D 爆炸拆解圖。深色科技風格，類似四軸飛行器模擬器。">
+<style>
+:root{--bg:#0b1220;--panel:#121c31;--line:#25324d;--tx:#e8eefc;--mute:#9db0d3;--ac:#4cc3ff;--red:#ff5a5f;--blue:#4c8dff;--or:#ffb454}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px 20px 6px;max-width:1280px;margin:auto;position:relative;padding-right:130px;min-height:96px}
+.logo{position:absolute;right:20px;top:10px;height:92px;width:auto;background:#fff;border-radius:12px;padding:4px}
+@media(max-width:600px){header{padding-right:96px}.logo{height:64px}h1{font-size:18px}}
+h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+nav{display:flex;gap:8px;max-width:1280px;margin:12px auto 0;padding:0 20px;flex-wrap:wrap}
+nav button{background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+nav button.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
+main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{position:relative;background:#0b1220;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(66vh,560px);min-height:340px}
+.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--ac)}
+.hint{color:var(--mute);font-size:12.5px}
+.lab{position:absolute;pointer-events:none;font-size:12px;background:rgba(8,14,28,.75);border:1px solid var(--line);border-radius:6px;padding:1px 6px;transform:translate(-50%,-100%);white-space:nowrap}
+.hud{position:absolute;left:10px;top:10px;font-size:13px;background:rgba(8,14,28,.8);border:1px solid var(--line);border-radius:8px;padding:6px 10px;line-height:1.6}
+.hud b{color:var(--ac)}
+.tip{position:absolute;right:10px;bottom:8px;font-size:12px;color:var(--mute)}
+</style>
+<header>
+  <img class="logo" alt="新竹市無人機創新科技協會 logo" src="../logo.webp">
+  <h1>足球無人機 3D 教室：飛行原理＋拆解步驟</h1>
+  <p>滑鼠拖曳（手機單指拖曳）旋轉視角，滾輪／雙指縮放。</p>
+</header>
+<nav id="tabs">
+  <button data-tab="t1" class="on">① 飛行姿態 3D（俯仰・橫滾・偏航）</button>
+  <button data-tab="t2">② 拆解步驟 3D 爆炸圖</button>
+  <button data-tab="t3">③ 知識對照卡</button>
+</nav>
+<main>
+
+<section id="t1">
+<style>
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.btns button{background:#1a2744;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 4px;font:inherit;font-size:13.5px;cursor:pointer}
+.btns button.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
+.why{background:#0d1730;border-left:3px solid var(--ac);padding:8px 10px;border-radius:6px;margin:6px 0 12px;font-size:14px;min-height:92px}
+.mrow{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.mrow input{width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px}
+.leg{margin-top:10px;font-size:12.5px;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
+</style>
+<div class="grid">
+  <div class="stage" id="stage1">
+    <canvas id="c1"></canvas>
+    <div class="hud" id="hud"></div>
+    <div class="tip">拖曳旋轉・滾輪縮放</div>
+  </div>
+  <div class="panel">
+    <h3>動作指令（點一下就保持，按「懸停」回正）</h3>
+    <div class="btns" id="btns">
+      <button data-cmd="forward">↑ 前進<br><small>俯仰 Pitch</small></button>
+      <button data-cmd="up">⬆ 上升<br><small>增加總升力</small></button>
+      <button data-cmd="back">↓ 後退<br><small>俯仰 Pitch</small></button>
+      <button data-cmd="left">← 左移<br><small>橫滾 Roll</small></button>
+      <button data-cmd="hover" class="on">● 懸停</button>
+      <button data-cmd="right">→ 右移<br><small>橫滾 Roll</small></button>
+      <button data-cmd="yawL">⟲ 逆時針轉<br><small>偏航 Yaw</small></button>
+      <button data-cmd="down">⬇ 下降<br><small>減少總升力</small></button>
+      <button data-cmd="yawR">⟳ 順時針轉<br><small>偏航 Yaw</small></button>
+    </div>
+    <div class="why" id="why"></div>
+    <h3>四顆馬達轉速（拖曳可手動控制）</h3>
+    <div id="sliders"></div>
+    <div class="mrow" style="margin-top:8px"><span>槳轉速顯示</span><input type="range" min="0.2" max="3" step="0.1" value="1" id="sSpd" aria-label="螺旋槳與氣流的顯示速度"><span id="vSpd">1.0x</span></div>
+    <div class="hint">慢動作：槳上白點便於看轉向；調低可看清楚氣流螺旋。</div>
+    <div class="chk">
+      <label><input type="checkbox" id="oFlow" checked> 氣流／氣旋</label>
+      <label><input type="checkbox" id="oThrust" checked> 推力箭頭</label>
+      <label><input type="checkbox" id="oCage" checked> 球框</label>
+      <label><input type="checkbox" id="oLab" checked> 馬達標籤</label>
+    </div>
+    <div class="leg">馬達外圈：<span class="dot" style="background:#ff5a5f"></span>加速<span class="dot" style="background:#4c8dff"></span>減速<span class="dot" style="background:#8a93a8"></span>基準　氣流（螺旋線＋粒子＋向下箭頭）：<span class="dot" style="background:#ffb454"></span>逆時針槳<span class="dot" style="background:#5cc8ff"></span>順時針槳。機頭紅色小方塊＝前方。</div>
+  </div>
+</div>
+</section>
+
+<section id="t2" hidden>
+<style>
+.steps{display:grid;gap:6px;margin-bottom:10px}
+.steps button{text-align:left;background:#1a2744;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+.steps button.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
+.steps button.done{border-color:#2f7d5b}
+.sbox{background:#0d1730;border-left:3px solid var(--or);border-radius:6px;padding:8px 12px;font-size:14px}
+.sbox h4{margin:0 0 4px;font-size:15px}
+.sbox ul{margin:4px 0 6px;padding-left:20px}
+.warn{color:#ffd28a}
+.ask{color:#9be3b5}
+.nav2{display:flex;gap:8px;margin:10px 0 0}
+.nav2 button{flex:1;background:#1a2744;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
+.note{background:#2a2110;border:1px solid #5b4a1c;color:#ffd9a0;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+</style>
+<div class="note">說明：Facebook／Instagram 的 Reels 連結無法由我讀取（站方不允許），以下是依一般球框式足球無人機結構整理的「通用拆解流程」。請對照你的影片與實機（卡榫／螺絲位置、電池固定方式）微調文字。</div>
+<div class="grid">
+  <div class="stage" id="stage2">
+    <canvas id="c2"></canvas>
+    <div class="tip">拖曳旋轉・滾輪縮放</div>
+  </div>
+  <div class="panel">
+    <h3>拆解順序（點步驟，或用下方按鈕）</h3>
+    <div class="steps" id="steps"></div>
+    <div class="sbox" id="sbox"></div>
+    <div class="nav2"><button id="prev">← 上一步</button><button id="next">下一步 →</button><button id="auto">自轉：開</button></div>
+    <div class="hint" style="margin-top:8px">回到上一步＝把零件裝回去，所以「組裝」就是反方向播放。</div>
+  </div>
+</div>
+</section>
+
+<section id="t3" hidden>
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+th{background:#1a2744;color:var(--ac)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h4{margin:0 0 6px;color:var(--or)}
+.card p{margin:0;font-size:14px}
+.r{color:#ff8a8e}.b{color:#7fb0ff}
+</style>
+<div class="panel">
+  <h3>四軸（X 型）動作對照表　<span class="hint">（對應你附的三張示意圖；紅＝加速、藍＝減速）</span></h3>
+  <table>
+    <tr><th>動作</th><th>加速的馬達</th><th>減速的馬達</th><th>機身變化</th></tr>
+    <tr><td>前進（俯仰）</td><td class="r">左後＋右後</td><td class="b">左前＋右前</td><td>機頭低下 → 升力向前</td></tr>
+    <tr><td>後退（俯仰）</td><td class="r">左前＋右前</td><td class="b">左後＋右後</td><td>機頭抬起 → 升力向後</td></tr>
+    <tr><td>向左（橫滾）</td><td class="r">右前＋右後</td><td class="b">左前＋左後</td><td>右側抬高 → 升力向左</td></tr>
+    <tr><td>向右（橫滾）</td><td class="r">左前＋左後</td><td class="b">右前＋右後</td><td>左側抬高 → 升力向右</td></tr>
+    <tr><td>逆時針轉（偏航）</td><td class="r">右前＋左後（順時針槳）</td><td class="b">左前＋右後（逆時針槳）</td><td>反扭力不平衡，機身逆時針自轉</td></tr>
+    <tr><td>順時針轉（偏航）</td><td class="r">左前＋右後（逆時針槳）</td><td class="b">右前＋左後（順時針槳）</td><td>機身順時針自轉</td></tr>
+    <tr><td>上升／下降</td><td colspan="2">四顆同時加速／減速</td><td>總升力大於／小於重力</td></tr>
+  </table>
+</div>
+<div class="cards">
+  <div class="card"><h4>① 升力從哪來？</h4><p>槳葉高速旋轉，把空氣向下推（下洗氣流）。依牛頓第三定律，空氣給槳一個向上的反作用力，就是升力。轉越快，推下去的空氣越多，升力越大。</p></div>
+  <div class="card"><h4>② 為什麼要正反槳？</h4><p>馬達帶動槳轉，槳也會反推機身，形成「反扭力」。四軸讓對角兩顆順時針、另兩顆逆時針，反扭力互相抵銷，機身才不會原地打轉。</p></div>
+  <div class="card"><h4>③ 氣旋（螺旋氣流）</h4><p>旋轉的槳不只把空氣往下推，也帶著空氣旋轉，形成螺旋狀的氣流。頁面中橘色／青色螺旋氣流線的方向，就代表該顆槳的轉向。</p></div>
+  <div class="card"><h4>④ 怎麼轉彎、前進？</h4><p>不是靠方向舵，而是「改變轉速差」讓機身傾斜；升力跟著傾斜，就多出一個水平分力，機身便往那個方向飛。偏航則是利用反扭力的不平衡。</p></div>
+  <div class="card"><h4>⑤ 足球無人機的球框</h4><p>球框把槳與機身包起來，碰撞或撞到人時保護槳葉；球框也讓機身可以在碰撞後滾動，但重心與氣流不對稱時，飛行姿態會更容易偏移。</p></div>
+  <div class="card"><h4>⑥ 課堂小提問</h4><p>只有「右前」那顆馬達加速，機身會怎麼動？（提示：同時出現前傾？側傾？旋轉？）可在 ① 頁用滑桿實驗。</p></div>
+</div>
+</section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $=id=>document.getElementById(id);
+const BASE=0.5,D=0.16;
+/* 0 左前 1 右前 2 左後 3 右後 ；dir:+1 逆時針（由上往下看）-1 順時針 */
+const MOTORS=[{n:'左前',dir:1},{n:'右前',dir:-1},{n:'左後',dir:-1},{n:'右後',dir:1}];
+const CMDS={
+ hover:{off:[0,0,0,0],t:'<b>懸停</b>：四顆馬達轉速相同，總升力＝重力，機身保持水平。對角線的槳轉向相反（左前、右後逆時針；右前、左後順時針），反扭力互相抵銷，所以不會自轉。'},
+ up:{off:[D,D,D,D],t:'<b>上升</b>：四顆同時加速，總升力 &gt; 重力，機身保持水平向上爬升。'},
+ down:{off:[-D,-D,-D,-D],t:'<b>下降</b>：四顆同時減速，總升力 &lt; 重力，機身水平下降。'},
+ forward:{off:[-D,-D,D,D],t:'<b>前進（俯仰 Pitch）</b>：後方兩顆加速、前方兩顆減速 → 後端被推高、機頭低下 → 升力斜向前 → 向前飛。'},
+ back:{off:[D,D,-D,-D],t:'<b>後退（俯仰 Pitch）</b>：前方兩顆加速、後方兩顆減速 → 機頭抬起 → 升力斜向後 → 向後飛。'},
+ left:{off:[-D,D,-D,D],t:'<b>向左（橫滾 Roll）</b>：右側兩顆加速、左側兩顆減速 → 右邊抬高 → 升力斜向左 → 向左飛。'},
+ right:{off:[D,-D,D,-D],t:'<b>向右（橫滾 Roll）</b>：左側兩顆加速、右側兩顆減速 → 左邊抬高 → 升力斜向右 → 向右飛。'},
+ yawL:{off:[-D,D,D,-D],t:'<b>逆時針轉（偏航 Yaw）</b>：順時針槳（右前、左後）加速，逆時針槳（左前、右後）減速。順時針槳的反扭力較大，機身被反推而逆時針旋轉；總升力不變，所以高度不變。'},
+ yawR:{off:[D,-D,-D,D],t:'<b>順時針轉（偏航 Yaw）</b>：逆時針槳（左前、右後）加速，順時針槳減速，反扭力讓機身順時針旋轉，總升力不變。'}
+};
+
+/* ---------- 通用 3D 視角 ---------- */
+function makeViewer(canvas,cfg){
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b1220);
+  const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
+  const v={renderer,scene,camera,th:cfg.th,ph:cfg.ph,dist:cfg.dist,target:new THREE.Vector3(...cfg.target)};
+  scene.add(new THREE.HemisphereLight(0xcfe3ff,0x1a2336,0.9));
+  const dl=new THREE.DirectionalLight(0xffffff,0.9); dl.position.set(4,8,5); scene.add(dl);
+  let drag=null;
+  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);if(v.onUser)v.onUser()});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;v.th-=(e.clientX-drag.x)*0.008;v.ph=clamp(v.ph+(e.clientY-drag.y)*0.008,-0.3,1.45);drag={x:e.clientX,y:e.clientY}});
+  const end=()=>{drag=null};
+  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();v.dist=clamp(v.dist*(1+e.deltaY*0.001),4,24)},{passive:false});
+  v.resize=()=>{const r=canvas.parentElement.getBoundingClientRect();if(r.width<10||r.height<10)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};
+  new ResizeObserver(v.resize).observe(canvas.parentElement);
+  v.render=()=>{const {th,ph,dist,target}=v;camera.position.set(target.x+dist*Math.sin(th)*Math.cos(ph),target.y+dist*Math.sin(ph),target.z+dist*Math.cos(th)*Math.cos(ph));camera.lookAt(target);renderer.render(scene,camera)};
+  v.resize();
+  return v;
+}
+
+/* ---------- 建立無人機 ---------- */
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},o));
+function buildDrone(){
+  const A=0.75, XZ=[[-A,-A],[A,-A],[-A,A],[A,A]];
+  const g=new THREE.Group(), P={motors:[],props:[],spin:[],discs:[],rings:[]};
+  // 機架
+  P.frame=new THREE.Group();
+  [45,-45].forEach(d=>{const b=new THREE.Mesh(new THREE.BoxGeometry(2.12,0.07,0.14),M(0x2b3550));b.rotation.y=THREE.MathUtils.degToRad(d);P.frame.add(b)});
+  P.frame.add(new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.5),M(0x39456a)));
+  const nose=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.22),M(0xff5a5f,{emissive:0x551014}));nose.position.set(0,.06,-.5);P.frame.add(nose);
+  // 飛控板
+  P.board=new THREE.Group();
+  const bd=new THREE.Mesh(new THREE.BoxGeometry(.7,.05,.7),M(0x1f8f5a));bd.position.y=.11;P.board.add(bd);
+  const chip=new THREE.Mesh(new THREE.BoxGeometry(.22,.05,.22),M(0x111111));chip.position.y=.16;P.board.add(chip);
+  // 電池
+  P.battery=new THREE.Group();
+  const bt=new THREE.Mesh(new THREE.BoxGeometry(.5,.24,.95),M(0xe8912d));bt.position.y=-.2;P.battery.add(bt);
+  const bs=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.5),M(0x222222));bs.position.y=-.2;P.battery.add(bs);
+  // 球框
+  const lm=()=>new THREE.LineBasicMaterial({color:0xcfe3ff,transparent:true,opacity:.5});
+  P.cageTop=new THREE.Group();P.cageBot=new THREE.Group();
+  P.cageTop.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1.85,20,8,0,Math.PI*2,0,Math.PI/2)),lm()));
+  P.cageBot.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1.85,20,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),lm()));
+  const eq=new THREE.Mesh(new THREE.TorusGeometry(1.85,.03,6,48),M(0xffffff,{emissive:0x334455}));eq.rotation.x=Math.PI/2;P.cageTop.add(eq);
+  // 馬達與槳
+  XZ.forEach(([x,z],i)=>{
+    const m=new THREE.Group();
+    const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.26,16),M(0x8a93a8));m.add(cyl);
+    m.position.set(x,.05,z);P.motors.push(m);
+    const p=new THREE.Group();p.position.set(x,.3,z);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.06,12),M(0xdddddd));p.add(hub);
+    const sp=new THREE.Group();
+    const bl=new THREE.Mesh(new THREE.BoxGeometry(1.0,.02,.11),M(MOTORS[i].dir>0?0xffb454:0x5cc8ff));sp.add(bl);
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0xffffff,{emissive:0x888888}));tip.position.x=.5;sp.add(tip);
+    p.add(sp);P.spin.push(sp);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(.52,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));
+    disc.rotation.x=-Math.PI/2;disc.position.y=.01;p.add(disc);P.discs.push(disc);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.56,.025,8,36),new THREE.MeshBasicMaterial({color:0x8a93a8}));
+    ring.rotation.x=Math.PI/2;ring.position.y=-.02;p.add(ring);P.rings.push(ring);
+    P.props.push(p);
+  });
+  [P.frame,P.board,P.battery,P.cageTop,P.cageBot,...P.motors,...P.props].forEach(o=>g.add(o));
+  return {g,P,XZ};
+}
+
+/* ---------- ① 飛行姿態 ---------- */
+let V1=null,V2=null,webglOK=true;
+try{V1=makeViewer($('c1'),{th:0.55,ph:0.32,dist:10.5,target:[0,1.9,0]});V2=makeViewer($('c2'),{th:0.6,ph:0.3,dist:14,target:[0.4,0.3,0]});}
+catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTML='<div style="padding:24px;color:#ffd28a">此瀏覽器無法使用 WebGL，請改用較新的 Chrome／Edge／Safari 開啟。</div>')}
+
+const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,2,0),vel:new THREE.Vector3(),t:0};
+let D1=null,flows=[],arrows=[],labs=[],shadow=null,grid=null;
+function makeFlow(dir){
+  const grp=new THREE.Group();
+  const c=dir>0?0xffb454:0x5cc8ff, cc=dir>0?[1,.72,.35]:[.4,.8,1];
+  const H=6,R=.42,L=2.6,K=3.2;
+  const hp=(h,t)=>{const depth=t*L,r=R*(1+t*.8),ang=h*Math.PI*2/H-dir*(depth*K);return [r*Math.cos(ang),-.15-depth,r*Math.sin(ang)]};
+  const lineMats=[];
+  for(let h=0;h<H;h++){
+    const pts=[];for(let j=0;j<=48;j++){const p=hp(h,j/48);pts.push(new THREE.Vector3(p[0],p[1],p[2]))}
+    const m=new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.5});lineMats.push(m);
+    grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),m));
+  }
+  const N=84,geo=new THREE.BufferGeometry(),pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  const seed=[];for(let i=0;i<N;i++)seed.push({t:Math.random(),h:i%H});
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.14,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  pts.frustumCulled=false;grp.add(pts);
+  const arr=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(0,-.15,0),1,c,.3,.22);grp.add(arr);
+  grp.userData.update=(dt,u,spd)=>{
+    const sp=(.12+u*.5)*spd;
+    for(let i=0;i<N;i++){const s=seed[i];s.t+=dt*sp;if(s.t>1)s.t-=1;
+      const p=hp(s.h,s.t);pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];
+      const k=Math.sin(Math.PI*s.t)*clamp(u*1.8,.15,1);col[i*3]=cc[0]*k;col[i*3+1]=cc[1]*k;col[i*3+2]=cc[2]*k}
+    geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
+    lineMats.forEach(m=>m.opacity=.15+u*.55);
+    arr.setLength(.5+u*1.9,.3,.22);
+  };
+  return grp;
+}
+if(webglOK){
+  D1=buildDrone();V1.scene.add(D1.g);
+  grid=new THREE.GridHelper(10,20,0x2f4470,0x1a2744);V1.scene.add(grid);
+  shadow=new THREE.Mesh(new THREE.CircleGeometry(1.2,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.4,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;V1.scene.add(shadow);
+  D1.XZ.forEach(([x,z],i)=>{
+    const f=makeFlow(MOTORS[i].dir);f.position.set(x,.3,z);D1.g.add(f);flows.push(f);
+    const a=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(x,.3,z),1,0xffffff,.22,.16);D1.g.add(a);arrows.push(a);
+    const l=document.createElement('div');l.className='lab';$('stage1').appendChild(l);labs.push(l);
+  });
+}
+// 介面
+const sl=$('sliders');
+MOTORS.forEach((m,i)=>{
+  const r=document.createElement('div');r.className='mrow';
+  r.innerHTML=`<span>${m.n} ${m.dir>0?'↺':'↻'}</span><input type="range" min="10" max="90" value="50" id="s${i}" aria-label="${m.n}馬達轉速"><span id="v${i}">50%</span>`;
+  sl.appendChild(r);
+  r.querySelector('input').addEventListener('input',e=>{F.manual=true;F.tgt[i]=e.target.value/100;F.u[i]=F.tgt[i];document.querySelectorAll('#btns button').forEach(b=>b.classList.remove('on'));$('why').innerHTML='<b>手動模式</b>：自己調整四顆馬達，觀察機身怎麼傾斜、旋轉。按「懸停」可回到自動。'});
+});
+function setCmd(c){
+  F.cmd=c;F.manual=false;
+  CMDS[c].off.forEach((o,i)=>F.tgt[i]=BASE+o);
+  document.querySelectorAll('#btns button').forEach(b=>b.classList.toggle('on',b.dataset.cmd===c));
+  $('why').innerHTML=CMDS[c].t;
+}
+document.querySelectorAll('#btns button').forEach(b=>b.addEventListener('click',()=>setCmd(b.dataset.cmd)));
+setCmd('hover');
+
+const tmpV=new THREE.Vector3(),tmpE=new THREE.Euler();
+function updateFlight(dt){
+  F.t+=dt;
+  for(let i=0;i<4;i++){F.u[i]+=(F.tgt[i]-F.u[i])*Math.min(1,dt*6)}
+  const u=F.u,T=(u[0]+u[1]+u[2]+u[3])/4;
+  const pT=((u[2]+u[3])-(u[0]+u[1]))/2, rT=((u[1]+u[3])-(u[0]+u[2]))/2, yT=((u[1]+u[2])-(u[0]+u[3]))/2;
+  const pt=clamp(-2.2*pT,-.6,.6), rt=clamp(2.2*rT,-.6,.6);
+  const k=Math.min(1,dt*5);
+  F.pitch+=(pt-F.pitch)*k;F.roll+=(rt-F.roll)*k;F.yaw+=yT*8*dt;
+  tmpE.set(F.pitch,F.yaw,F.roll,'YXZ');
+  tmpV.set(0,1,0).applyEuler(tmpE);
+  const G=6,thr=T/.5;
+  const acc=new THREE.Vector3(tmpV.x*G*thr,tmpV.y*G*thr-G,tmpV.z*G*thr);
+  F.vel.addScaledVector(acc,dt);F.vel.multiplyScalar(1-Math.min(1,dt*1.1));
+  F.pos.addScaledVector(F.vel,dt);
+  const B=3.4;
+  if(F.pos.x>B||F.pos.x<-B){F.pos.x=clamp(F.pos.x,-B,B);F.vel.x*=-.2}
+  if(F.pos.z>B||F.pos.z<-B){F.pos.z=clamp(F.pos.z,-B,B);F.vel.z*=-.2}
+  if(F.pos.y<1.9){F.pos.y=1.9;if(F.vel.y<0)F.vel.y=0}
+  if(F.pos.y>4.2){F.pos.y=4.2;if(F.vel.y>0)F.vel.y=0}
+  D1.g.position.copy(F.pos);D1.g.rotation.copy(tmpE);
+  shadow.position.set(F.pos.x,.01,F.pos.z);shadow.scale.setScalar(1+(F.pos.y-1.9)*.15);
+  const spd=parseFloat($('sSpd').value);$('vSpd').textContent=spd.toFixed(1)+'x';
+  const cageOn=$('oCage').checked,flowOn=$('oFlow').checked,thOn=$('oThrust').checked,labOn=$('oLab').checked;
+  D1.P.cageTop.visible=D1.P.cageBot.visible=cageOn;
+  for(let i=0;i<4;i++){
+    const dir=MOTORS[i].dir,d=u[i]-BASE;
+    D1.P.spin[i].rotation.y+=dir*(1.2+u[i]*3.2)*spd*dt;
+    D1.P.discs[i].material.opacity=.03+u[i]*.1;
+    D1.P.rings[i].material.color.setHex(d>.03?0xff5a5f:d<-.03?0x4c8dff:0x8a93a8);
+    flows[i].visible=flowOn;if(flowOn)flows[i].userData.update(dt,u[i],spd);
+    arrows[i].visible=thOn;
+    if(thOn){arrows[i].setLength(.3+u[i]*2.2,.22,.16);arrows[i].setColor(d>.03?0xff5a5f:d<-.03?0x4c8dff:0xdddddd)}
+    if(!F.manual){$('s'+i).value=Math.round(u[i]*100)}
+    $('v'+i).textContent=Math.round(u[i]*100)+'%';
+    // 標籤
+    const l=labs[i];l.style.display=labOn?'block':'none';
+    if(labOn){const w=new THREE.Vector3();D1.P.props[i].getWorldPosition(w);w.y+=.55;w.project(V1.camera);
+      const r=$('stage1').getBoundingClientRect();
+      l.style.left=((w.x+1)/2*r.width)+'px';l.style.top=((1-w.y)/2*r.height)+'px';
+      l.style.color=dir>0?'#ffb454':'#5cc8ff';
+      l.textContent=`${MOTORS[i].n} ${dir>0?'↺逆':'↻順'} ${Math.round(u[i]*100)}%`}
+  }
+  const pd=THREE.MathUtils.radToDeg(F.pitch),rd=THREE.MathUtils.radToDeg(F.roll);
+  $('hud').innerHTML=`俯仰 <b>${Math.abs(pd).toFixed(0)}°</b> ${Math.abs(pd)<1?'水平':pd<0?'低頭（往前）':'抬頭（往後）'}<br>橫滾 <b>${Math.abs(rd).toFixed(0)}°</b> ${Math.abs(rd)<1?'水平':rd>0?'左側低（往左）':'右側低（往右）'}<br>偏航速度 <b>${(yT*8*57.3).toFixed(0)}°/s</b> ${Math.abs(yT)<.01?'':yT>0?'逆時針':'順時針'}<br>高度 <b>${(F.pos.y-1.9+.3).toFixed(1)}</b> m`;
+}
+
+/* ---------- ② 拆解爆炸圖 ---------- */
+const STEPS=[
+ {k:'full',t:'0　完整機體（先觀察）',body:'<ul><li>先認識：球框（上、下半）、電池、飛控板、機架、4 顆馬達、4 片螺旋槳。</li><li>用手機拍下接線、螺旋槳位置與方向，當作還原依據。</li></ul>',ask:'請學生數：槳有幾片？哪兩顆是同一轉向？'},
+ {k:'battery',parts:['battery'],t:'1　關機、拔電池（最先做）',body:'<ul><li>確認遙控器與機身電源關閉，再取下電池。</li><li>電池放在防火袋／耐熱盤上，不要壓、不要摔。</li></ul>',warn:'未拔電池前不要碰槳；鋰電池破皮、鼓包請停用。',ask:'為什麼「先拔電池」是第一步？'},
+ {k:'cageTop',parts:['cageTop'],t:'2　打開球框：上半球',body:'<ul><li>找到球框接合處（卡榫／扣環／螺絲），依機型鬆開。</li><li>先拆上半球，露出螺旋槳與機身上方。</li></ul>',warn:'不要用蠻力扳球框，避免折斷卡榫。',ask:'球框保護了什麼？少了球框，碰撞會怎樣？'},
+ {k:'cageBot',parts:['cageBot'],t:'3　取下下半球框',body:'<ul><li>翻面或托住機身，取下下半球。</li><li>機身這時只剩機架、馬達、槳、飛控板。</li></ul>',warn:'螺絲分袋收好，標註「球框用」。'},
+ {k:'props',parts:['props'],t:'4　拆 4 片螺旋槳（先標記轉向）',body:'<ul><li>先在槳與馬達旁做記號：<b>左前、右後＝逆時針槳；右前、左後＝順時針槳</b>（以本頁示意為準，實機請看槳上的 CW／CCW 字樣）。</li><li>依機型：直接拔起、旋開螺帽或鬆螺絲。</li></ul>',warn:'裝回時槳裝錯位置，機身會翻倒、無法起飛。',ask:'如果兩顆逆時針槳裝在同一條對角線上會怎樣？'},
+ {k:'motors',parts:['motors'],t:'5　取下 4 顆馬達',body:'<ul><li>記錄每顆馬達的線色與插孔位置，再鬆固定螺絲。</li><li>馬達線若是焊接固定，請由老師用烙鐵處理；課堂教學拆到「槳＋球框」也可以。</li></ul>',warn:'不要硬扯馬達線，會扯斷焊點。'},
+ {k:'board',parts:['board'],t:'6　取出飛控板',body:'<ul><li>飛控板含感測器（陀螺儀）與接收機，是「大腦」。</li><li>鬆開固定螺絲或膠墊，小心拔下排線，注意插頭方向。</li></ul>',warn:'手先摸金屬物放電，避免靜電傷到晶片。',ask:'飛控板如何知道機身傾斜了多少？'},
+ {k:'frame',parts:['frame'],t:'7　只剩機架：檢查與歸類',body:'<ul><li>檢查機架有無裂痕、螺孔滑牙；零件依「球框／槳／馬達／電子／電池」分盒。</li><li>想組裝時，把步驟倒著做（6→1）。</li></ul>'}
+];
+let D2=null,curStep=0,auto2=true,offs=null;
+const PART_OFF=(P,XZ)=>({
+  battery:[[3.9,-0.8,0]],cageTop:[[0,3.4,0]],cageBot:[[0,-2.8,0]],board:[[0,1.2,0]],frame:[[0,0,0]],
+  props:XZ.map(([x,z])=>[Math.sign(x)*1.1,2.2,Math.sign(z)*1.1]),
+  motors:XZ.map(([x,z])=>[Math.sign(x)*1.6,-.7,Math.sign(z)*1.6])
+});
+const hiMats=[];
+if(webglOK){
+  D2=buildDrone();V2.scene.add(D2.g);
+  const g2=new THREE.GridHelper(14,28,0x2f4470,0x1a2744);g2.position.y=-3.3;V2.scene.add(g2);
+  offs=PART_OFF(D2.P,D2.XZ);
+  V2.onUser=()=>{auto2=false;$('auto').textContent='自轉：關'};
+}
+function partObjs(k){const P=D2.P;return k==='props'?P.props:k==='motors'?P.motors:[P[k]]}
+function setHi(k,on){
+  partObjs(k).forEach(o=>o.traverse(n=>{
+    if(!n.material)return;const m=n.material;
+    if(m.emissive&&!m.userData.noHi){m.userData.e0=m.userData.e0??m.emissive.getHex();m.emissive.setHex(on?0x1f6fa8:m.userData.e0)}
+    else if(m.color&&n.isLineSegments){m.userData.c0=m.userData.c0??m.color.getHex();m.color.setHex(on?0x4cc3ff:m.userData.c0);m.opacity=on?.95:.5}
+  }));
+}
+function showStep(n){
+  curStep=clamp(n,0,STEPS.length-1);
+  document.querySelectorAll('#steps button').forEach((b,i)=>{b.classList.toggle('on',i===curStep);b.classList.toggle('done',i<curStep)});
+  const s=STEPS[curStep];
+  $('sbox').innerHTML=`<h4>${s.t}</h4>${s.body}${s.warn?`<div class="warn">⚠ ${s.warn}</div>`:''}${s.ask?`<div class="ask">💬 提問：${s.ask}</div>`:''}`;
+  if(webglOK)STEPS.forEach((st,i)=>{if(st.parts)st.parts.forEach(p=>setHi(p,i===curStep))});
+}
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.t;b.onclick=()=>showStep(i);$('steps').appendChild(b)});
+$('prev').onclick=()=>showStep(curStep-1);$('next').onclick=()=>showStep(curStep+1);
+$('auto').onclick=()=>{auto2=!auto2;$('auto').textContent='自轉：'+(auto2?'開':'關')};
+showStep(0);
+function updateExplode(dt){
+  const k=Math.min(1,dt*5);
+  Object.keys(offs).forEach(name=>{
+    const stepIdx=STEPS.findIndex(s=>s.k===name);
+    const on=stepIdx>=0&&stepIdx<=curStep;
+    const objs=partObjs(name);
+    objs.forEach((o,i)=>{
+      const base=name==='props'||name==='motors'?o.userData.base||(o.userData.base=o.position.clone()):o.userData.base||(o.userData.base=o.position.clone());
+      const off=offs[name][i]||offs[name][0];
+      const tx=base.x+(on?off[0]:0),ty=base.y+(on?off[1]:0),tz=base.z+(on?off[2]:0);
+      o.position.x+=(tx-o.position.x)*k;o.position.y+=(ty-o.position.y)*k;o.position.z+=(tz-o.position.z)*k;
+    });
+  });
+  D2.P.spin.forEach((s,i)=>s.rotation.y+=MOTORS[i].dir*.8*dt);
+  if(auto2)V2.th+=dt*.25;
+}
+
+/* ---------- 分頁與主迴圈 ---------- */
+let active='t1';
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  active=b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['t1','t2','t3'].forEach(id=>$(id).hidden=id!==active);
+  if(webglOK){V1.resize();V2.resize()}
+}));
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(webglOK){
+    if(active==='t1'){updateFlight(dt);V1.render()}
+    else if(active==='t2'){updateExplode(dt);V2.render()}
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
