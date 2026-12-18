@@ -815,7 +815,7 @@ $('stepLbl').textContent='步驟 1/'+ORDER.length+'　'+SNAME.att;
 
 (function(){const mq=matchMedia('(max-width:600px)'),st=$('stage1'),rc=$('rc');
  function fit(){if(!mq.matches){st.style.height='';return}
-  const top=st.getBoundingClientRect().top+scrollY,h=window.innerHeight-top-rc.offsetHeight-16-64;
+  const top=st.getBoundingClientRect().top+scrollY,h=window.innerHeight-top-rc.offsetHeight-10-30;
   st.style.setProperty('height',Math.max(200,Math.min(h,520))+'px','important')}
  addEventListener('resize',fit);addEventListener('orientationchange',fit);mq.addEventListener&&mq.addEventListener('change',fit);
  setTimeout(fit,50);setTimeout(fit,600);window.fitStage=fit})();
