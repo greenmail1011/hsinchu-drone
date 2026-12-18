@@ -83,7 +83,7 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
     <div id="sliders"></div>
     <div class="mrow" style="margin-top:8px"><span>槳轉速顯示</span><input type="range" min="0.2" max="3" step="0.1" value="1" id="sSpd" aria-label="螺旋槳與氣流的顯示速度"><span id="vSpd">1.0x</span></div>
     <div class="mrow"><span>氣流線粗細</span><input type="range" min="1" max="10" step="0.5" value="4" id="sWid" aria-label="氣流線粗細"><span id="vWid">4</span></div>
-    <div class="hint">慢動作：槳上白點便於看轉向；氣流會從槳上方匯入，再螺旋向下噴出。</div>
+    <div class="hint">慢動作：槳上白點便於看轉向；氣流從槳盤往下螺旋噴出。</div>
     <div class="chk">
       <label><input type="checkbox" id="oFlow" checked> 氣流／氣旋</label>
       <label><input type="checkbox" id="oThrust" checked> 推力箭頭</label>
@@ -256,10 +256,10 @@ catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTM
 const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,2,0),vel:new THREE.Vector3(),t:0};
 let D1=null,flows=[],arrows=[],labs=[],shadow=null,grid=null;
 function makeFlow(dir){
-  /* 氣流：整齊的同心層流，用帶狀面片畫出可調粗細的細線；從槳上方匯入 → 穿過槳盤 → 螺旋向下，尾端漸隱 */
+  /* 氣流：整齊的同心層流，用帶狀面片畫出可調粗細的細線；從槳盤往下螺旋噴出，尾端漸隱 */
   const grp=new THREE.Group();
   const cc=dir>0?[1,.72,.35]:[.4,.8,1];
-  const S=36,M=26,DL=.032,L=2.8,S0=-.45;
+  const S=36,M=26,DL=.032,L=2.8,S0=0;
   const nv=S*M*2;
   const pos=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=[];
   for(let i=0;i<S;i++){const b=i*M*2;for(let j=0;j<M-1;j++){const k=b+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
