@@ -131,6 +131,20 @@ main{margin-top:8px}
 .snav button{padding:3px 12px;border:2px solid var(--ac);border-radius:10px;background:#fff;color:var(--ac);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .snav #nextS{background:var(--ac);color:#fff}
 .snav button:disabled{opacity:.35;cursor:default}
+.kid{transform-origin:80px 110px;animation:kspin .5s linear infinite}
+@keyframes kspin{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.hd{transform-origin:80px 70px;animation:wob .22s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.fb{transform-origin:80px 25px;animation:kspin .14s linear infinite}
+.stars{transform-origin:80px 50px;animation:cw 1.1s linear infinite}
+.tear{animation:tear .7s linear infinite}.tear.t2{animation-delay:.35s}
+@keyframes tear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}
+.ip{transform-box:fill-box;transform-origin:center;animation:ccw .45s linear infinite}
+.ib{transform-box:fill-box;transform-origin:center;animation:cw 3.2s linear infinite}
+.rc{left:50%;right:auto;top:auto;bottom:8px;transform:translateX(-50%);opacity:.96}
+.rc svg{width:190px;height:auto}
+.stage .snote{top:8px;bottom:auto}
+.cbar i{width:90px}
 @media(max-width:900px){.stage{height:max(300px,56vh)}}
 @media(max-width:600px){header{padding-right:70px}.logo{height:44px}h1{font-size:17px}header p{display:none}}
 </style>
@@ -179,14 +193,38 @@ main{margin-top:8px}
     <div class="fun" id="fun">
       <div class="fun-h">💡 小知識：哆啦A夢的「竹蜻蜓」，戴上去身體會怎樣？</div>
       <div class="fun-b">
-        <svg viewBox="0 0 150 150" width="128" height="128" role="img" aria-label="俯視圖：竹蜻蜓的槳逆時針轉，身體順時針轉">
-          <circle cx="75" cy="75" r="70" fill="#f3f7fd" stroke="#d3dcea"/>
-          <g class="fbody"><ellipse cx="75" cy="75" rx="46" ry="24" fill="#7fb0f0"/><circle cx="75" cy="75" r="15" fill="#ffd9b8" stroke="#c98f5f"/><path d="M75 55 l6 10 h-12z" fill="#c98f5f"/></g>
-          <g class="fprop"><rect x="14" y="71" width="122" height="8" rx="4" fill="#e0a64b" fill-opacity=".92"/><circle cx="75" cy="75" r="5" fill="#8a5a1f"/></g>
-          <text x="75" y="14" text-anchor="middle" font-size="11" fill="#d6292f" font-weight="700">槳 ↺ 逆時針</text>
-          <text x="75" y="144" text-anchor="middle" font-size="11" fill="#1f5fd1" font-weight="700">身體 ↻ 順時針</text>
+        <svg viewBox="0 0 170 170" width="150" height="150" role="img" aria-label="搞笑示意：原創小孩頭戴竹蜻蜓，槳高速逆時針轉，身體被反扭力轉得頭暈、表情痛苦">
+          <ellipse cx="80" cy="152" rx="34" ry="5" fill="#000" opacity=".08"/>
+          <g class="kid">
+            <rect x="66" y="112" width="11" height="30" rx="5" fill="#2f4a7a"/><rect x="83" y="112" width="11" height="30" rx="5" fill="#2f4a7a"/>
+            <ellipse cx="71" cy="144" rx="9" ry="5" fill="#e8e8ee" stroke="#b7bccb"/><ellipse cx="89" cy="144" rx="9" ry="5" fill="#e8e8ee" stroke="#b7bccb"/>
+            <rect x="62" y="80" width="36" height="38" rx="11" fill="#4c8dff"/>
+            <circle cx="70" cy="95" r="4.5" fill="#ffd34d"/><path d="M62 106h36" stroke="#fff" stroke-width="3" opacity=".6"/>
+            <path d="M63 88 L46 68" stroke="#ffd9b8" stroke-width="7" stroke-linecap="round"/><path d="M97 88 L114 68" stroke="#ffd9b8" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <g class="hd">
+            <rect x="78" y="26" width="4" height="12" fill="#8a5a1f"/>
+            <ellipse cx="80" cy="25" rx="54" ry="5" fill="#e0a64b" opacity=".28"/>
+            <g class="fb"><rect x="28" y="22.5" width="104" height="5" rx="2.5" fill="#e0a64b"/></g>
+            <circle cx="80" cy="60" r="23" fill="#ffd9b8" stroke="#c98f5f" stroke-width="1.5"/>
+            <path d="M57 54 Q60 36 80 36 Q100 36 103 54 Q92 46 80 47 Q68 46 57 54Z" fill="#3b2a20"/>
+            <path d="M65 51 L75 55 L65 60" fill="none" stroke="#3b2a20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M95 51 L85 55 L95 60" fill="none" stroke="#3b2a20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M63 46 L75 49 M97 46 L85 49" stroke="#3b2a20" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="80" cy="73" rx="10" ry="7" fill="#8b2f2f"/><rect x="73" y="66.5" width="14" height="4" rx="1.5" fill="#fff"/>
+            <circle cx="63" cy="66" r="4" fill="#ff9aa2" opacity=".6"/><circle cx="97" cy="66" r="4" fill="#ff9aa2" opacity=".6"/>
+            <path class="tear" d="M64 60 q-3 5 0 8 q3 -3 0 -8z" fill="#5cc8ff"/><path class="tear t2" d="M96 60 q-3 5 0 8 q3 -3 0 -8z" fill="#5cc8ff"/>
+          </g>
+          <path class="tear" d="M110 34 q-4 7 0 10 q4 -3 0 -10z" fill="#7fd6ff"/><path class="tear t2" d="M50 38 q-4 7 0 10 q4 -3 0 -10z" fill="#7fd6ff"/>
+          <g class="stars" font-size="13" fill="#f2b400" text-anchor="middle"><text x="80" y="10">★</text><text x="116" y="62">★</text><text x="44" y="62">★</text></g>
+          <g transform="translate(138 136)">
+            <circle r="26" fill="#f3f7fd" stroke="#d3dcea"/>
+            <ellipse class="ib" rx="17" ry="8" fill="#7fb0f0"/>
+            <rect class="ip" x="-23" y="-2.5" width="46" height="5" rx="2.5" fill="#e0a64b"/>
+            <text y="-30" font-size="8.5" text-anchor="middle" fill="#d6292f" font-weight="700">槳↺</text><text y="37" font-size="8.5" text-anchor="middle" fill="#1f5fd1" font-weight="700">身體↻</text>
+          </g>
         </svg>
-        <p>竹蜻蜓戴在頭上，槳往一個方向轉，依<b>牛頓第三定律</b>，槳會給身體一個相反方向的<b>反扭力</b>，所以人會朝反方向自轉。直升機用「尾槳」抵銷它，四軸無人機用「兩正兩反」四顆槳抵銷，這就是<b>偏航（Yaw）</b>的原理。<br><b>想一想：</b>只有一顆槳，要怎麼才不會轉？</p>
+        <p>竹蜻蜓戴在頭上，槳往一個方向轉，依<b>牛頓第三定律</b>，槳會給身體一個相反方向的<b>反扭力</b>，所以人會朝反方向自轉。直升機用「尾槳」抵銷它，四軸無人機用「兩正兩反」四顆槳抵銷，這就是<b>偏航（Yaw）</b>的原理。<br>所以戴竹蜻蜓的人會被轉得七葷八素、哇哇叫！<br><b>想一想：</b>只有一顆槳，要怎麼才不會轉？</p>
       </div>
     </div>
         <h3>四顆馬達轉速（拖曳可手動控制）</h3>
@@ -608,7 +646,7 @@ const SW_IDS=['oFlow','oVortex','oGround','oCage','oThrust','oLab'];
 const SCENES={
  att:{sw:[0,0,0,0,1,1],cam:{th:.55,ph:.42,dist:7,t:[0,3.0,0]},cmd:'hover',pos:[0,3.2,0]},
  flow:{sw:[1,0,0,0,0,1],cam:{th:.5,ph:.16,dist:9.5,t:[0,2.0,0]},cmd:'hover',pos:[0,3.6,0]},
- ground:{sw:[1,0,1,0,0,0],cam:{th:1.5708,ph:.05,dist:9,t:[0,1.6,0]},cmd:'down',pos:[0,3.2,0]},
+ ground:{sw:[1,0,1,0,0,0],cam:{th:1.5708,ph:.05,dist:9,t:[0,.9,0]},cmd:'down',pos:[0,3.2,0]},
  vortex:{sw:[1,1,1,0,0,0],cam:{th:.8,ph:.32,dist:9.5,t:[-2.3,1.2,-2.3]},cmd:'hover',pos:[-2.2,2.4,-2.2]},
  free:{sw:[1,1,1,0,1,1],cam:{th:.55,ph:.32,dist:10.5,t:[0,1.9,0]}}
 };
