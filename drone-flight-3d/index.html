@@ -93,19 +93,68 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 .chk{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px}
 .leg{margin-top:10px;font-size:12.5px;color:var(--mute)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
+/* ---- 首屏精簡：一進來就看到 3D 舞台與操作，不必往下拉 ---- */
+header{padding:8px 96px 0 20px;min-height:60px;display:flex;align-items:center;gap:2px 14px;flex-wrap:wrap}
+.logo{height:56px;top:6px;right:20px}
+h1{font-size:20px;line-height:1.3}
+header p{margin:0;font-size:13px}
+nav{margin:6px auto 0}
+nav button{padding:4px 14px;font-size:14px}
+main{margin-top:8px}
+.toolbar{padding:6px 10px;margin-bottom:8px}
+.trow{gap:6px 8px}.trow+.trow{margin-top:5px}
+.tbl{font-size:13px}
+.scenes{gap:6px}
+.scenes button{flex-direction:row;align-items:baseline;gap:6px;padding:3px 12px;font-size:15px;border-radius:10px}
+.scenes button small{font-size:11.5px}
+.sw .tg{gap:6px;padding:3px 9px 3px 6px;font-size:14px}
+.sw .knob{width:32px;height:18px;border-radius:9px}
+.sw .knob::after{width:14px;height:14px}
+.sw input:checked+.tg .knob::after{left:16px}
+.sw .st{font-size:12px;padding:0 6px}
+.vol{font-size:13px}.vol input{width:90px}
+.stage{height:max(320px,calc(100vh - 200px));max-height:720px;min-height:320px}
+.hud{font-size:12px;line-height:1.45;padding:4px 8px}
+.panel{padding:10px 12px}
+.panel h3{font-size:14px;margin-bottom:6px}
+.btns{gap:5px;margin-bottom:6px}
+.btns button{padding:3px 2px;font-size:13.5px;line-height:1.3}
+.btns button small{font-size:11px}
+.why{min-height:0;margin:4px 0 8px;padding:6px 9px;font-size:13.5px}
+.rc{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.94);border-radius:16px;line-height:0;pointer-events:none;box-shadow:0 2px 8px rgba(20,40,80,.12)}
+.stk .k{fill:#9db4d3;stroke:#fff;stroke-width:2}.stk.act .k{fill:var(--ac)}
+.stage .snote{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:0 8px;line-height:1.6}
+.stage{height:max(320px,calc(100vh - 215px))}
+@media(max-width:600px){.rc svg{width:170px;height:auto}}
+@media(max-width:900px){.stage{height:max(300px,56vh)}}
+@media(max-width:600px){header{padding-right:70px}.logo{height:44px}h1{font-size:17px}header p{display:none}}
 </style>
 <div class="toolbar" id="toolbar"><div class="trow"><span class="tbl">教學情境</span><span id="scenes" class="scenes">
 <button data-scene="att">① 姿態<small>俯仰・橫滾・偏航</small></button>
 <button data-scene="flow">② 氣流<small>升力從哪來</small></button>
 <button data-scene="ground">③ 地面效應<small>側視・空氣墊</small></button>
 <button data-scene="vortex">④ 氣旋與牆角渦流</button>
-<button data-scene="free">自由</button></span></div>
-<div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oSound" checked><span class="tg"><span class="knob"></span>音效<span class="st"></span></span></label><label class="vol">音量 <input type="range" id="sVol" min="0" max="100" value="50" aria-label="音量"></label><span class="snote" id="snote">第一次需要點一下畫面才會發聲</span></div></div>
+<button data-scene="free">自由</button></span><label class="vol" style="margin-left:auto">🔊 音量 <input type="range" id="sVol" min="0" max="100" value="50" aria-label="音量"></label></div>
+<div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oSound" checked><span class="tg"><span class="knob"></span>音效<span class="st"></span></span></label></div></div>
 <div class="grid">
   <div class="stage" id="stage1">
     <canvas id="c1"></canvas>
     <div class="hud" id="hud"></div>
-    <div class="cbar"><span>氣流速度 低</span><i></i><span>高</span></div>
+    <div class="rc" id="rc" title="遙控器搖桿示意（美國手 Mode 2）">
+      <svg viewBox="0 0 260 110" width="230" height="97" role="img" aria-label="遙控器搖桿示意：左搖桿控制油門與偏航，右搖桿控制前後與左右">
+        <rect x="2" y="2" width="256" height="106" rx="26" fill="#fff" stroke="#c3cee0" stroke-width="2"/>
+        <g font-size="10.5" font-weight="700" fill="#1b2a41" text-anchor="middle"><text x="70" y="17">左搖桿 · 油門／偏航</text><text x="190" y="17">右搖桿 · 俯仰／橫滾</text></g>
+        <g fill="#eef3fa" stroke="#b9c6dc" stroke-width="1.5"><circle cx="70" cy="62" r="30"/><circle cx="190" cy="62" r="30"/></g>
+        <g stroke="#cfd9ea" stroke-width="1"><path d="M70 36v52M44 62h52M190 36v52M164 62h52"/></g>
+        <g font-size="9" fill="#5a6b85"><text x="70" y="34" text-anchor="middle">上升</text><text x="70" y="96" text-anchor="middle">下降</text><text x="38" y="65" text-anchor="end">左轉</text><text x="102" y="65">右轉</text>
+        <text x="190" y="34" text-anchor="middle">前進</text><text x="190" y="96" text-anchor="middle">後退</text><text x="158" y="65" text-anchor="end">左移</text><text x="222" y="65">右移</text></g>
+        <g class="stk" id="stkL"><circle class="k" cx="70" cy="62" r="11"/></g>
+        <g class="stk" id="stkR"><circle class="k" cx="190" cy="62" r="11"/></g>
+        <text x="130" y="104" font-size="8.5" fill="#8a97ac" text-anchor="middle">美國手 Mode 2</text>
+      </svg>
+    </div>
+    <div class="snote" id="snote">首次請先點一下畫面才會發聲</div>
+        <div class="cbar"><span>氣流速度 低</span><i></i><span>高</span></div>
     <div class="tip">拖曳旋轉・滾輪縮放</div>
   </div>
   <div class="panel">
@@ -529,6 +578,18 @@ function updateSound(u,visible){
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{initSound();if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{})},true));
 document.addEventListener('visibilitychange',()=>{if(SND.ctx&&document.hidden)SND.master.gain.value=0});
 
+const STK={L:[0,0],R:[0,0]};
+const STK_T={up:['L',0,-1],down:['L',0,1],yawL:['L',-1,0],yawR:['L',1,0],forward:['R',0,-1],back:['R',0,1],left:['R',-1,0],right:['R',1,0]};
+function updateSticks(dt){
+  const tg={L:[0,0],R:[0,0]};
+  if(!F.manual){const m=STK_T[F.cmd];if(m)tg[m[0]]=[m[1],m[2]]}
+  const k=1-Math.exp(-Math.min(dt,.1)*12);
+  ['L','R'].forEach(n=>{
+    const c=STK[n],t=tg[n];c[0]+=(t[0]-c[0])*k;c[1]+=(t[1]-c[1])*k;
+    const el=$('stk'+n);el.setAttribute('transform','translate('+(c[0]*17).toFixed(1)+' '+(c[1]*17).toFixed(1)+')');
+    el.classList.toggle('act',Math.abs(t[0])+Math.abs(t[1])>0);
+  });
+}
 /* ---------- 教學情境 ---------- */
 const SW_IDS=['oFlow','oVortex','oGround','oCage','oThrust','oLab'];
 const SCENES={
@@ -671,6 +732,7 @@ function loop(now){
     if(active==='t1'){updateFlight(dt);V1.render()}
     else if(active==='t2'){updateExplode(dt);V2.render()}
     updateSound(F.u,active==='t1');
+    if(active==='t1')updateSticks(dt);
   }
   requestAnimationFrame(loop);
 }
