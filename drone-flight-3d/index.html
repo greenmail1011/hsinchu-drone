@@ -82,6 +82,7 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
     <h3>四顆馬達轉速（拖曳可手動控制）</h3>
     <div id="sliders"></div>
     <div class="mrow" style="margin-top:8px"><span>槳轉速顯示</span><input type="range" min="0.2" max="3" step="0.1" value="1" id="sSpd" aria-label="螺旋槳與氣流的顯示速度"><span id="vSpd">1.0x</span></div>
+    <div class="mrow"><span>氣流線粗細</span><input type="range" min="1" max="10" step="0.5" value="4" id="sWid" aria-label="氣流線粗細"><span id="vWid">4</span></div>
     <div class="hint">慢動作：槳上白點便於看轉向；氣流會從槳上方匯入，再螺旋向下噴出。</div>
     <div class="chk">
       <label><input type="checkbox" id="oFlow" checked> 氣流／氣旋</label>
@@ -255,34 +256,43 @@ catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTM
 const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,2,0),vel:new THREE.Vector3(),t:0};
 let D1=null,flows=[],arrows=[],labs=[],shadow=null,grid=null;
 function makeFlow(dir){
-  /* 髮絲狀氣流：許多細線，從槳上方匯入 → 通過槳盤 → 螺旋向下，尾端漸隱 */
+  /* 氣流：整齊的同心層流，用帶狀面片畫出可調粗細的細線；從槳上方匯入 → 穿過槳盤 → 螺旋向下，尾端漸隱 */
   const grp=new THREE.Group();
   const cc=dir>0?[1,.72,.35]:[.4,.8,1];
-  const S=64,M=22,DL=.03,L=2.8,S0=-.45;
-  const nv=S*(M-1)*2;
-  const pos=new Float32Array(nv*3),col=new Float32Array(nv*3);
-  const st=[];for(let i=0;i<S;i++)st.push({r:.04+Math.sqrt(Math.random())*.5,a:Math.random()*6.283,K:2+Math.random()*1.8,h:Math.random()*(1-S0+M*DL)+S0,v:.8+Math.random()*.5,w:Math.random()*6.283});
+  const S=36,M=26,DL=.032,L=2.8,S0=-.45;
+  const nv=S*M*2;
+  const pos=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=[];
+  for(let i=0;i<S;i++){const b=i*M*2;for(let j=0;j<M-1;j++){const k=b+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+  const st=[];for(let i=0;i<S;i++){const ring=i%3,n=(i-ring)/3,rr=[.2,.36,.52][ring];st.push({r:rr,a:n/12*6.2832+ring*.26,K:1.8,h:S0+((n*5)%12)/12*(1-S0+M*DL)})}
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  const lines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
-  lines.frustumCulled=false;grp.add(lines);
+  geo.setIndex(idx);
+  const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  mesh.frustumCulled=false;grp.add(mesh);
   const pt=(e,s,out,o)=>{
-    const dep=Math.max(s,0)*L;
-    const r=e.r*(s<0?1-s*2.2:1+s*.45)+Math.sin(e.w+s*9)*.025*Math.max(s,0);
-    const ang=e.a-dir*(dep*e.K);
+    const dep=Math.max(s,0)*L,r=e.r*(s<0?1-s*2.2:1+s*.45),ang=e.a-dir*(dep*e.K);
     out[o]=r*Math.cos(ang);out[o+1]=-.1-s*L;out[o+2]=r*Math.sin(ang);
   };
   const al=(s,j)=>{const f=Math.pow(1-j/(M-1),1.3);const e=Math.min(1,Math.max(0,(s-S0)/.15))*Math.min(1,Math.max(0,(1-s)/.3));return f*e};
-  grp.userData.update=(dt,u,spd)=>{
-    const sp=(.1+u*.55)*spd,br=clamp(u*1.9,.12,1);
+  const tp=new Float32Array(M*3),cl=new Float32Array(M),camL=new THREE.Vector3();
+  grp.userData.update=(dt,u,spd,wd)=>{
+    const sp=(.1+u*.55)*spd,br=clamp(u*1.9,.15,1);
+    grp.updateWorldMatrix(true,false);camL.copy(V1.camera.position);grp.worldToLocal(camL);
     let o=0;
-    for(let i=0;i<S;i++){const e=st[i];e.h+=dt*sp*e.v;if(e.h>1+M*DL)e.h=S0;
-      for(let j=0;j<M-1;j++){
-        const s1=e.h-j*DL,s2=e.h-(j+1)*DL;
-        const c1=s1<S0||s1>1?0:al(s1,j),c2=s2<S0||s2>1?0:al(s2,j+1);
-        const q1=clamp(s1,S0,1),q2=clamp(s2,S0,1);
-        pt(e,q1,pos,o*3);col[o*3]=cc[0]*c1*br;col[o*3+1]=cc[1]*c1*br;col[o*3+2]=cc[2]*c1*br;o++;
-        pt(e,q2,pos,o*3);col[o*3]=cc[0]*c2*br;col[o*3+1]=cc[1]*c2*br;col[o*3+2]=cc[2]*c2*br;o++;
+    for(let i=0;i<S;i++){const e=st[i];e.h+=dt*sp;if(e.h>1+M*DL)e.h=S0;
+      for(let j=0;j<M;j++){const s=e.h-j*DL;pt(e,clamp(s,S0,1),tp,j*3);cl[j]=(s<S0||s>1)?0:al(s,j)}
+      for(let j=0;j<M;j++){
+        const a=j<M-1?j:j-1;
+        const tx=tp[(a+1)*3]-tp[a*3],ty=tp[(a+1)*3+1]-tp[a*3+1],tz=tp[(a+1)*3+2]-tp[a*3+2];
+        const vx=camL.x-tp[j*3],vy=camL.y-tp[j*3+1],vz=camL.z-tp[j*3+2];
+        let wx=ty*vz-tz*vy,wy=tz*vx-tx*vz,wz=tx*vy-ty*vx;
+        const wl=Math.hypot(wx,wy,wz),hw=wd*(.35+.65*(1-j/(M-1)));
+        const f=wl>1e-6?hw/wl:0;wx*=f;wy*=f;wz*=f;
+        const px=tp[j*3],py=tp[j*3+1],pz=tp[j*3+2],c=cl[j]*br;
+        pos[o*3]=px+wx;pos[o*3+1]=py+wy;pos[o*3+2]=pz+wz;
+        pos[o*3+3]=px-wx;pos[o*3+4]=py-wy;pos[o*3+5]=pz-wz;
+        for(let q=0;q<2;q++){col[(o+q)*3]=cc[0]*c;col[(o+q)*3+1]=cc[1]*c;col[(o+q)*3+2]=cc[2]*c}
+        o+=2;
       }}
     geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
   };
@@ -338,7 +348,7 @@ function updateFlight(dt){
   if(F.pos.y>4.2){F.pos.y=4.2;if(F.vel.y>0)F.vel.y=0}
   D1.g.position.copy(F.pos);D1.g.rotation.copy(tmpE);
   shadow.position.set(F.pos.x,.01,F.pos.z);shadow.scale.setScalar(1+(F.pos.y-1.9)*.15);
-  const spd=parseFloat($('sSpd').value);$('vSpd').textContent=spd.toFixed(1)+'x';
+  const spd=parseFloat($('sSpd').value),wd=parseFloat($('sWid').value)*.008;$('vWid').textContent=$('sWid').value;$('vSpd').textContent=spd.toFixed(1)+'x';
   const cageOn=$('oCage').checked,flowOn=$('oFlow').checked,thOn=$('oThrust').checked,labOn=$('oLab').checked;
   D1.P.cageTop.visible=D1.P.cageBot.visible=cageOn;
   for(let i=0;i<4;i++){
@@ -346,7 +356,7 @@ function updateFlight(dt){
     D1.P.spin[i].rotation.y+=dir*(1.2+u[i]*3.2)*spd*dt;
     D1.P.discs[i].material.opacity=.03+u[i]*.1;
     D1.P.rings[i].material.color.setHex(d>.03?0xff5a5f:d<-.03?0x4c8dff:0x8a93a8);
-    flows[i].visible=flowOn;if(flowOn)flows[i].userData.update(dt,u[i],spd);
+    flows[i].visible=flowOn;if(flowOn)flows[i].userData.update(dt,u[i],spd,wd);
     arrows[i].visible=thOn;
     if(thOn){arrows[i].setLength(.3+u[i]*2.2,.22,.16);arrows[i].setColor(d>.03?0xff5a5f:d<-.03?0x4c8dff:0xdddddd)}
     if(!F.manual){$('s'+i).value=Math.round(u[i]*100)}
