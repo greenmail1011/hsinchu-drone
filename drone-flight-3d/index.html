@@ -57,7 +57,7 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 .stage{position:relative;background:#eef3fa;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(66vh,560px);min-height:340px}
-.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .panel h3{margin:0 0 8px;font-size:15px;color:var(--ac)}
 .hint{color:var(--mute);font-size:12.5px}
@@ -205,7 +205,7 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
  .stage{height:clamp(210px,calc(100svh - 470px),360px)!important;min-height:210px!important;max-height:none}
  .hud{font-size:11px;padding:3px 6px;line-height:1.35}
  .cbar,.tip{display:none}
- .rc{position:static;transform:none;margin:8px auto 0;width:fit-content;max-width:100%;border:1px solid var(--line);box-shadow:none}.rc svg{width:min(290px,88vw)}
+ .rc{position:static;transform:none;margin:8px auto 0;width:fit-content;max-width:100%;border:1px solid var(--line);box-shadow:none}.rc svg{width:min(360px,94vw)}
  .panel{padding:10px}
  .fun-b{flex-direction:column;align-items:center}
 }
@@ -401,12 +401,15 @@ function makeViewer(canvas,cfg){
   const v={renderer,scene,camera,th:cfg.th,ph:cfg.ph,dist:cfg.dist,target:new THREE.Vector3(...cfg.target)};
   scene.add(new THREE.HemisphereLight(0xffffff,0xb9c7dc,1.0));
   const dl=new THREE.DirectionalLight(0xffffff,0.8); dl.position.set(4,8,5); scene.add(dl);
-  let drag=null;
-  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);if(v.onUser)v.onUser()});
-  canvas.addEventListener('pointermove',e=>{if(!drag)return;v.th-=(e.clientX-drag.x)*0.008;v.ph=clamp(v.ph+(e.clientY-drag.y)*0.008,-0.3,1.45);drag={x:e.clientX,y:e.clientY}});
-  const end=()=>{drag=null};
+  const ptrs=new Map();let pinch0=null;
+  const pd=()=>{const p=[...ptrs.values()];return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
+  canvas.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}if(ptrs.size===2)pinch0={d:pd(),dist:v.dist};if(v.onUser)v.onUser()});
+  canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
+    if(ptrs.size>=2){p.x=e.clientX;p.y=e.clientY;if(pinch0&&pinch0.d>5){v.dist=clamp(pinch0.dist*pinch0.d/Math.max(5,pd()),2.2,24)}return}
+    v.th-=(e.clientX-p.x)*0.008;v.ph=clamp(v.ph+(e.clientY-p.y)*0.008,-0.3,1.45);p.x=e.clientX;p.y=e.clientY});
+  const end=e=>{ptrs.delete(e.pointerId);pinch0=null;if(ptrs.size===1){const q=[...ptrs.values()][0];}};
   canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();if(v.onUser)v.onUser();v.dist=clamp(v.dist*(1+e.deltaY*0.001),4,24)},{passive:false});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(v.onUser)v.onUser();v.dist=clamp(v.dist*(1+e.deltaY*0.001),2.2,24)},{passive:false});
   v.resize=()=>{const r=canvas.parentElement.getBoundingClientRect();if(r.width<10||r.height<10)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};
   new ResizeObserver(v.resize).observe(canvas.parentElement);
   v.render=()=>{const {th,ph,dist,target}=v;camera.position.set(target.x+dist*Math.sin(th)*Math.cos(ph),target.y+dist*Math.sin(ph),target.z+dist*Math.cos(th)*Math.cos(ph));camera.lookAt(target);renderer.render(scene,camera)};
@@ -809,6 +812,13 @@ const SNAME={att:'① 姿態：俯仰・橫滾・偏航',flow:'② 氣流：升�
 (function(){const o=applyScene;window.applyScene=function(k){o(k);const i=ORDER.indexOf(k);$('stepLbl').textContent='步驟 '+(i+1)+'/'+ORDER.length+'　'+(SNAME[k]||'')};})();
 $('advBtn').onclick=()=>$('toolbar').classList.toggle('showadv');
 $('stepLbl').textContent='步驟 1/'+ORDER.length+'　'+SNAME.att;
+
+(function(){const mq=matchMedia('(max-width:600px)'),st=$('stage1'),rc=$('rc');
+ function fit(){if(!mq.matches){st.style.height='';return}
+  const top=st.getBoundingClientRect().top+scrollY,h=window.innerHeight-top-rc.offsetHeight-16-64;
+  st.style.setProperty('height',Math.max(200,Math.min(h,520))+'px','important')}
+ addEventListener('resize',fit);addEventListener('orientationchange',fit);mq.addEventListener&&mq.addEventListener('change',fit);
+ setTimeout(fit,50);setTimeout(fit,600);window.fitStage=fit})();
 applyScene('att');
 
 /* ---------- ② 拆解爆炸圖 ---------- */
