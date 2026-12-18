@@ -280,7 +280,7 @@ function jet(v,o){v=v<0?0:v>1?1:v;o[0]=clamp(1.5-Math.abs(4*v-3),0,1);o[1]=clamp
    槳正下方：整齊平行的下洗氣流束（帶一點旋轉＝氣旋）；撞地後沿地面向外噴開；遇到牆角捲成渦流圈 */
 function makeFlowField(){
   const grp=new THREE.Group();
-  const NC=22,PC=20,NG=18,PR=14,PL=26,PG=PR+PL;
+  const NC=17,PC=20,NG=14,PR=14,PL=26,PG=PR+PL;
   const lineN=[];for(let i=0;i<4;i++){for(let k=0;k<NC;k++)lineN.push(PC);for(let k=0;k<NG;k++)lineN.push(PG)}
   let TP=0;lineN.forEach(n=>TP+=n);
   const pos=new Float32Array(TP*6),col=new Float32Array(TP*6),idx=[];
@@ -289,7 +289,7 @@ function makeFlowField(){
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setIndex(idx);
   const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
   mesh.frustumCulled=false;grp.add(mesh);
-  const P=new Float32Array(PG*3),C=new Float32Array(PG*3),cc=[0,0,0],BG=[.933,.953,.98];
+  const WF=new Float32Array(PG),P=new Float32Array(PG*3),C=new Float32Array(PG*3),cc=[0,0,0],BG=[.933,.953,.98];
   const ex=new THREE.Vector3(),ez=new THREE.Vector3(),up=new THREE.Vector3(),dn=new THREE.Vector3(),pw=new THREE.Vector3(),S0=new THREE.Vector3();
   let T=0,w=0;
   const setC=(j,v,k)=>{jet(v,cc);C[j*3]=BG[0]+(cc[0]-BG[0])*k;C[j*3+1]=BG[1]+(cc[1]-BG[1])*k;C[j*3+2]=BG[2]+(cc[2]-BG[2])*k};
@@ -299,21 +299,23 @@ function makeFlowField(){
       const tx=P[(a+1)*3]-P[a*3],ty=P[(a+1)*3+1]-P[a*3+1],tz=P[(a+1)*3+2]-P[a*3+2];
       const vx=cam.x-P[j*3],vy=cam.y-P[j*3+1],vz=cam.z-P[j*3+2];
       let wx=ty*vz-tz*vy,wy=tz*vx-tx*vz,wz=tx*vy-ty*vx;
-      const wl=Math.hypot(wx,wy,wz),f=wl>1e-6?wd*(.5+.5*Math.sin(Math.PI*j/(n-1)))/wl:0;wx*=f;wy*=f;wz*=f;
+      const wl=Math.hypot(wx,wy,wz),f=wl>1e-6?wd*WF[j]*(.5+.5*Math.sin(Math.PI*j/(n-1)))/wl:0;wx*=f;wy*=f;wz*=f;
       const o=w*6,px=P[j*3],py=P[j*3+1],pz=P[j*3+2];
       pos[o]=px+wx;pos[o+1]=py+wy;pos[o+2]=pz+wz;pos[o+3]=px-wx;pos[o+4]=py-wy;pos[o+5]=pz-wz;
       col[o]=col[o+3]=C[j*3];col[o+1]=col[o+4]=C[j*3+1];col[o+2]=col[o+5]=C[j*3+2];
       w++;
     }};
   const hide=n=>{for(let j=0;j<n;j++){const o=w*6;for(let q=0;q<2;q++){pos[o+q*3]=0;pos[o+q*3+1]=-50;pos[o+q*3+2]=0;col[o+q*3]=BG[0];col[o+q*3+1]=BG[1];col[o+q*3+2]=BG[2]}w++}};
-  const pulse=(s,ph)=>.72+.28*Math.sin(6.2832*(s*4-T*.8+ph));
+  /* 彗星式亮段：沿流線前進，頭亮尾暗；底線很淡。速度越快移動越快 */
+  const comet=(s,ph,rate,nd)=>{const x=s*nd-T*rate+ph;return Math.pow(x-Math.floor(x),4)};
+  const setCW=(j,v,base,b,fade)=>{setC(j,v,(base+(1-base)*b)*fade);WF[j]=.5+1.2*b};
   grp.userData.update=(dt,u,spd,wd,gnd,flowOn,oG)=>{
     grp.visible=flowOn;if(!flowOn)return;
     T+=dt*spd;w=0;
     const q=D1.g.quaternion;
     ex.set(1,0,0).applyQuaternion(q);ez.set(0,0,1).applyQuaternion(q);up.set(0,1,0).applyQuaternion(q);
     dn.set(0,-.5,0).addScaledVector(up,-.5).normalize();
-    const cam=V1.camera.position,rings=[[4,.12],[8,.28],[10,.45]];
+    const cam=V1.camera.position,rings=[[3,.12],[6,.28],[8,.45]];
     for(let i=0;i<4;i++){
       D1.P.props[i].getWorldPosition(pw);S0.copy(pw).addScaledVector(up,-.12);
       const lenG=(S0.y-.05)/Math.max(.2,-dn.y),len=oG?lenG:Math.min(lenG,2.6),reach=oG;
@@ -324,11 +326,11 @@ function makeFlowField(){
         for(let j=0;j<PC;j++){
           const s=j/(PC-1),th=th0-spin*1.6*s*(.5+u[i]),r=rr*(1-.14*s),ct=Math.cos(th)*r,st=Math.sin(th)*r;
           P[j*3]=S0.x+dn.x*s*len+ex.x*ct+ez.x*st;P[j*3+1]=S0.y+dn.y*s*len+ex.y*ct+ez.y*st;P[j*3+2]=S0.z+dn.z*s*len+ex.z*ct+ez.z*st;
-          setC(j,(.98-.4*s)*kf*(reach?1:1-.55*s),pulse(s,li*.37)*(reach?1:1-.75*s*s));
+          setCW(j,(.98-.4*s)*kf*(reach?1:1-.55*s),.3,comet(s,li*.37,1.3,2.2),reach?1:1-.75*s*s);
         }
         emit(PC,wd,cam);li++;
       }});
-      const fx=S0.x+dn.x*len,fz=S0.z+dn.z*len,kg=.4+.6*gnd;
+      const fx=S0.x+dn.x*len,fz=S0.z+dn.z*len;
       for(let j=0;j<NG;j++){
         if(!reach){hide(PG);continue}
         const a=j/NG*6.2832+.17*i,dx=Math.cos(a),dz=Math.sin(a),rs=.12+(j%3)*.14;
@@ -337,11 +339,11 @@ function makeFlowField(){
         const re=Math.max(Math.min(3.0,tw-Rl-.06),rs+.35);
         for(let m=0;m<PR;m++){const t=m/(PR-1),r=rs+(re-rs)*t;
           P[m*3]=fx+dx*r;P[m*3+1]=.05+.05*Math.sin(Math.PI*t);P[m*3+2]=fz+dz*r;
-          setC(m,(.72-.45*t)*kf,kg*pulse(m/(PG-1),j*.21));}
+          setCW(m,(.72-.45*t)*kf,.2+.25*gnd,comet(t,j*.21+i*.3,.9,1.5),.6+.4*gnd);}
         const x0=fx+dx*re,z0=fz+dz*re;
         for(let m=0;m<PL;m++){const t=m/(PL-1),th=-1.5708+t*turns*6.2832,R=Rl*(1-.18*t),lat=.35*t,k=PR+m;
           P[k*3]=x0+dx*R*Math.cos(th)-dz*lat;P[k*3+1]=.05+Rl+R*Math.sin(th);P[k*3+2]=z0+dz*R*Math.cos(th)+dx*lat;
-          setC(k,(.24-.19*t)*kf,kg*pulse(k/(PG-1),j*.21));}
+          setCW(k,(.24-.19*t)*kf,.2+.25*gnd,comet(t,j*.21+.5,.7,2.5),.6+.4*gnd);}
         emit(PG,wd,cam);
       }
     }
