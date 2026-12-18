@@ -51,6 +51,18 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 
 <section id="t1">
 <style>
+.fun{margin:4px 0 14px;border:2px solid #ffd27a;background:#fff9e8;border-radius:12px;padding:10px 12px}
+.fun-h{font-weight:700;color:#9a5b00;margin-bottom:6px}
+.fun-b{display:flex;gap:12px;align-items:center}
+.fun-b p{margin:0;font-size:13.5px;line-height:1.6}
+.fun svg{flex:none}
+.fprop{transform-origin:75px 75px;animation:ccw .7s linear infinite}
+.fbody{transform-origin:75px 75px;animation:cw 7s linear infinite}
+@keyframes ccw{to{transform:rotate(-360deg)}}@keyframes cw{to{transform:rotate(360deg)}}
+@media(max-width:520px){.fun-b{flex-direction:column}}
+.vol{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mute);font-size:14px}
+.vol input{width:110px}
+.snote{font-size:12.5px;color:var(--mute)}
 .trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.trow+.trow{margin-top:8px}
 .scenes{display:flex;flex-wrap:wrap;gap:8px}
 .scenes button{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -88,7 +100,7 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 <button data-scene="ground">③ 地面效應<small>側視・空氣墊</small></button>
 <button data-scene="vortex">④ 氣旋與牆角渦流</button>
 <button data-scene="free">自由</button></span></div>
-<div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label></div></div>
+<div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oSound" checked><span class="tg"><span class="knob"></span>音效<span class="st"></span></span></label><label class="vol">音量 <input type="range" id="sVol" min="0" max="100" value="50" aria-label="音量"></label><span class="snote" id="snote">第一次需要點一下畫面才會發聲</span></div></div>
 <div class="grid">
   <div class="stage" id="stage1">
     <canvas id="c1"></canvas>
@@ -110,7 +122,20 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
       <button data-cmd="yawR">⟳ 順時針轉<br><small>偏航 Yaw</small></button>
     </div>
     <div class="why" id="why"></div>
-    <h3>四顆馬達轉速（拖曳可手動控制）</h3>
+    <div class="fun" id="fun">
+      <div class="fun-h">💡 小知識：哆啦A夢的「竹蜻蜓」，戴上去身體會怎樣？</div>
+      <div class="fun-b">
+        <svg viewBox="0 0 150 150" width="128" height="128" role="img" aria-label="俯視圖：竹蜻蜓的槳逆時針轉，身體順時針轉">
+          <circle cx="75" cy="75" r="70" fill="#f3f7fd" stroke="#d3dcea"/>
+          <g class="fbody"><ellipse cx="75" cy="75" rx="46" ry="24" fill="#7fb0f0"/><circle cx="75" cy="75" r="15" fill="#ffd9b8" stroke="#c98f5f"/><path d="M75 55 l6 10 h-12z" fill="#c98f5f"/></g>
+          <g class="fprop"><rect x="14" y="71" width="122" height="8" rx="4" fill="#e0a64b" fill-opacity=".92"/><circle cx="75" cy="75" r="5" fill="#8a5a1f"/></g>
+          <text x="75" y="14" text-anchor="middle" font-size="11" fill="#d6292f" font-weight="700">槳 ↺ 逆時針</text>
+          <text x="75" y="144" text-anchor="middle" font-size="11" fill="#1f5fd1" font-weight="700">身體 ↻ 順時針</text>
+        </svg>
+        <p>竹蜻蜓戴在頭上，槳往一個方向轉，依<b>牛頓第三定律</b>，槳會給身體一個相反方向的<b>反扭力</b>，所以人會朝反方向自轉。直升機用「尾槳」抵銷它，四軸無人機用「兩正兩反」四顆槳抵銷，這就是<b>偏航（Yaw）</b>的原理。<br><b>想一想：</b>只有一顆槳，要怎麼才不會轉？</p>
+      </div>
+    </div>
+        <h3>四顆馬達轉速（拖曳可手動控制）</h3>
     <div id="sliders"></div>
     <div class="mrow" style="margin-top:8px"><span>槳轉速顯示</span><input type="range" min="0.2" max="3" step="0.1" value="1" id="sSpd" aria-label="螺旋槳與氣流的顯示速度"><span id="vSpd">1.0x</span></div>
     <div class="mrow"><span>氣流線粗細</span><input type="range" min="1" max="10" step="0.5" value="3" id="sWid" aria-label="氣流線粗細"><span id="vWid">3</span></div>
@@ -462,6 +487,48 @@ function updateFlight(dt){
   $('hud').innerHTML=`俯仰 <b>${Math.abs(pd).toFixed(0)}°</b> ${Math.abs(pd)<1?'水平':pd<0?'低頭（往前）':'抬頭（往後）'}<br>橫滾 <b>${Math.abs(rd).toFixed(0)}°</b> ${Math.abs(rd)<1?'水平':rd>0?'左側低（往左）':'右側低（往右）'}<br>偏航速度 <b>${(yT*8*57.3).toFixed(0)}°/s</b> ${Math.abs(yT)<.01?'':yT>0?'逆時針':'順時針'}<br>離地 <b>${(F.pos.y-1.85).toFixed(1)}</b> m${gnd>.05?`<br><b style="color:#c9740a">地面效應</b> 升力 +${(60*gnd*gnd).toFixed(0)}%（示意放大）`:''}`;
 }
 
+/* ---------- 無人機音效（Web Audio 合成：四顆馬達各一組振盪器＋氣流噪音） ---------- */
+const SND={ctx:null};
+function initSound(){
+  if(SND.ctx)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    const c=new AC(),master=c.createGain();master.gain.value=0;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
+    master.connect(lp);lp.connect(c.destination);
+    SND.ctx=c;SND.master=master;SND.m=[];
+    [-.6,.6,-.3,.3].forEach((pn,i)=>{
+      const o1=c.createOscillator(),o2=c.createOscillator(),g1=c.createGain(),g2=c.createGain();
+      o1.type='sawtooth';o2.type='square';g1.gain.value=.22;g2.gain.value=.07;
+      o1.connect(g1);o2.connect(g2);
+      let out=c.createGain();g1.connect(out);g2.connect(out);
+      if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pn;out.connect(p);p.connect(master)}else out.connect(master);
+      o1.start();o2.start();SND.m.push({o1,o2});
+    });
+    const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const ns=c.createBufferSource();ns.buffer=buf;ns.loop=true;
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.7;
+    const ng=c.createGain();ng.gain.value=.1;
+    ns.connect(bp);bp.connect(ng);ng.connect(master);ns.start();
+    SND.bp=bp;SND.ng=ng;
+  }catch(e){SND.ctx=null}
+}
+function updateSound(u,visible){
+  if(!SND.ctx)return;
+  const c=SND.ctx,t=c.currentTime,on=$('oSound').checked&&visible&&!document.hidden,vol=$('sVol').value/100;
+  const avg=(u[0]+u[1]+u[2]+u[3])/4;
+  SND.master.gain.setTargetAtTime(on?vol*.2*(.3+avg):0,t,.08);
+  for(let i=0;i<4;i++){
+    const f=(80+u[i]*260)*(1+i*.011);
+    SND.m[i].o1.frequency.setTargetAtTime(f,t,.05);SND.m[i].o2.frequency.setTargetAtTime(f*2.01,t,.05);
+  }
+  SND.ng.gain.setTargetAtTime(.08+avg*.3,t,.1);SND.bp.frequency.setTargetAtTime(600+avg*1300,t,.1);
+  $('snote').hidden=SND.ctx.state==='running';
+}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{initSound();if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{})},true));
+document.addEventListener('visibilitychange',()=>{if(SND.ctx&&document.hidden)SND.master.gain.value=0});
+
 /* ---------- 教學情境 ---------- */
 const SW_IDS=['oFlow','oVortex','oGround','oCage','oThrust','oLab'];
 const SCENES={
@@ -480,7 +547,7 @@ function applyScene(k){
   markScene(k);
 }
 document.querySelectorAll('#scenes button').forEach(b=>b.addEventListener('click',()=>applyScene(b.dataset.scene)));
-$('toolbar').addEventListener('change',e=>{if(e.target.type==='checkbox')markScene(null)});
+$('toolbar').addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.id!=='oSound')markScene(null)});
 if(webglOK)V1.onUser=()=>{V1.goal=null};
 markScene('free');
 
@@ -603,6 +670,7 @@ function loop(now){
   if(webglOK){
     if(active==='t1'){updateFlight(dt);V1.render()}
     else if(active==='t2'){updateExplode(dt);V2.render()}
+    updateSound(F.u,active==='t1');
   }
   requestAnimationFrame(loop);
 }
