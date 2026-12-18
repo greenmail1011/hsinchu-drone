@@ -51,7 +51,13 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 
 <section id="t1">
 <style>
-.toolbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(20,40,80,.08)}
+.trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.trow+.trow{margin-top:8px}
+.scenes{display:flex;flex-wrap:wrap;gap:8px}
+.scenes button{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.scenes button small{font-size:12px;font-weight:400;color:var(--mute)}
+.scenes button.on{background:var(--ac);border-color:var(--ac);color:#fff}.scenes button.on small{color:#e1f0ff}
+@media(max-height:760px){.toolbar{position:static!important}}
+.toolbar{position:sticky;top:0;z-index:20;margin-bottom:12px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(20,40,80,.08)}
 .tbl{font-weight:700;color:var(--mute);margin-right:4px}
 .sw{position:relative;cursor:pointer;user-select:none}
 .sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -76,7 +82,13 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 .leg{margin-top:10px;font-size:12.5px;color:var(--mute)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
 </style>
-<div class="toolbar" id="toolbar"><span class="tbl">顯示開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label></div>
+<div class="toolbar" id="toolbar"><div class="trow"><span class="tbl">教學情境</span><span id="scenes" class="scenes">
+<button data-scene="att">① 姿態<small>俯仰・橫滾・偏航</small></button>
+<button data-scene="flow">② 氣流<small>升力從哪來</small></button>
+<button data-scene="ground">③ 地面效應<small>側視・空氣墊</small></button>
+<button data-scene="vortex">④ 氣旋與牆角渦流</button>
+<button data-scene="free">自由</button></span></div>
+<div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label></div></div>
 <div class="grid">
   <div class="stage" id="stage1">
     <canvas id="c1"></canvas>
@@ -223,7 +235,7 @@ function makeViewer(canvas,cfg){
   canvas.addEventListener('pointermove',e=>{if(!drag)return;v.th-=(e.clientX-drag.x)*0.008;v.ph=clamp(v.ph+(e.clientY-drag.y)*0.008,-0.3,1.45);drag={x:e.clientX,y:e.clientY}});
   const end=()=>{drag=null};
   canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();v.dist=clamp(v.dist*(1+e.deltaY*0.001),4,24)},{passive:false});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(v.onUser)v.onUser();v.dist=clamp(v.dist*(1+e.deltaY*0.001),4,24)},{passive:false});
   v.resize=()=>{const r=canvas.parentElement.getBoundingClientRect();if(r.width<10||r.height<10)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};
   new ResizeObserver(v.resize).observe(canvas.parentElement);
   v.render=()=>{const {th,ph,dist,target}=v;camera.position.set(target.x+dist*Math.sin(th)*Math.cos(ph),target.y+dist*Math.sin(ph),target.z+dist*Math.cos(th)*Math.cos(ph));camera.lookAt(target);renderer.render(scene,camera)};
@@ -328,16 +340,16 @@ function makeFlowField(){
     for(let i=0;i<4;i++){
       D1.P.props[i].getWorldPosition(pw);S0.copy(pw).addScaledVector(up,-.12);
       const lenG=(S0.y-.05)/Math.max(.2,-dn.y),len=oG?lenG:Math.min(lenG,2.6),reach=oG;
-      const kf=.6+.8*u[i],spin=MOTORS[i].dir;
+      const kf=.4+1.2*u[i],spin=MOTORS[i].dir,wk=clamp(1+(u[i]-.5)*3.2,.4,1.7),rr_=.35+u[i]*1.3;
       let li=0;
       rings.forEach(([cnt,rr])=>{for(let c=0;c<cnt;c++){
         const th0=c/cnt*6.2832+rr*3;
         for(let j=0;j<PC;j++){
           const s=j/(PC-1),th=th0-(vx?spin*1.6*s*(.5+u[i]):0),r=rr*(1-.14*s),ct=Math.cos(th)*r,st=Math.sin(th)*r;
           P[j*3]=S0.x+dn.x*s*len+ex.x*ct+ez.x*st;P[j*3+1]=S0.y+dn.y*s*len+ex.y*ct+ez.y*st;P[j*3+2]=S0.z+dn.z*s*len+ex.z*ct+ez.z*st;
-          setCW(j,(.98-.4*s)*kf*(reach?1:1-.55*s),.3,comet(s,li*.37,1.3,2.2),reach?1:1-.75*s*s);
+          setCW(j,(.98-.4*s)*kf*(reach?1:1-.55*s),.3,comet(s,li*.37,1.3*rr_,2.2),reach?1:1-.75*s*s);
         }
-        emit(PC,wd,cam);li++;
+        emit(PC,wd*wk,cam);li++;
       }});
       const fx=S0.x+dn.x*len,fz=S0.z+dn.z*len;
       for(let j=0;j<NG;j++){
@@ -348,19 +360,19 @@ function makeFlowField(){
           const re2=Math.max(Math.min(3.0,tw-.06),rs+.35);
           for(let m=0;m<PG;m++){const t=m/(PG-1),r=rs+(re2-rs)*t;
             P[m*3]=fx+dx*r;P[m*3+1]=.05+.05*Math.sin(Math.PI*t);P[m*3+2]=fz+dz*r;
-            setCW(m,(.72-.45*t)*kf,.2+.25*gnd,comet(t,j*.21+i*.3,.9,2.2),.6+.4*gnd);}
-          emit(PG,wd,cam);continue;
+            setCW(m,(.72-.45*t)*kf,.2+.25*gnd,comet(t,j*.21+i*.3,.9*rr_,2.2),.6+.4*gnd);}
+          emit(PG,wd*wk,cam);continue;
         }
         const wh=tw<3.6,Rl=wh?.5:.34,turns=wh?1.7:1.1;
         const re=Math.max(Math.min(3.0,tw-Rl-.06),rs+.35);
         for(let m=0;m<PR;m++){const t=m/(PR-1),r=rs+(re-rs)*t;
           P[m*3]=fx+dx*r;P[m*3+1]=.05+.05*Math.sin(Math.PI*t);P[m*3+2]=fz+dz*r;
-          setCW(m,(.72-.45*t)*kf,.2+.25*gnd,comet(t,j*.21+i*.3,.9,1.5),.6+.4*gnd);}
+          setCW(m,(.72-.45*t)*kf,.2+.25*gnd,comet(t,j*.21+i*.3,.9*rr_,1.5),.6+.4*gnd);}
         const x0=fx+dx*re,z0=fz+dz*re;
         for(let m=0;m<PL;m++){const t=m/(PL-1),th=-1.5708+t*turns*6.2832,R=Rl*(1-.18*t),lat=.35*t,k=PR+m;
           P[k*3]=x0+dx*R*Math.cos(th)-dz*lat;P[k*3+1]=.05+Rl+R*Math.sin(th);P[k*3+2]=z0+dz*R*Math.cos(th)+dx*lat;
-          setCW(k,(.24-.19*t)*kf,.2+.25*gnd,comet(t,j*.21+.5,.7,2.5),.6+.4*gnd);}
-        emit(PG,wd,cam);
+          setCW(k,(.24-.19*t)*kf,.2+.25*gnd,comet(t,j*.21+.5,.7*rr_,2.5),.6+.4*gnd);}
+        emit(PG,wd*wk,cam);
       }
     }
     geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
@@ -402,6 +414,8 @@ setCmd('hover');
 const tmpV=new THREE.Vector3(),tmpE=new THREE.Euler();
 function updateFlight(dt){
   F.t+=dt;
+  if(V1.goal){const g=V1.goal,k=Math.min(1,dt*3.2);let d=((g.th-V1.th+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+    V1.th+=d*k;V1.ph+=(g.ph-V1.ph)*k;V1.dist+=(g.dist-V1.dist)*k;V1.target.x+=(g.t[0]-V1.target.x)*k;V1.target.y+=(g.t[1]-V1.target.y)*k;V1.target.z+=(g.t[2]-V1.target.z)*k}
   const hgt0=F.pos.y+.3,oG=$('oGround').checked,gnd=oG?clamp((3.6-hgt0)/1.4,0,1):0;
   for(let i=0;i<4;i++){F.u[i]+=(F.tgt[i]-F.u[i])*Math.min(1,dt*6)}
   const u=F.u,T=(u[0]+u[1]+u[2]+u[3])/4;
@@ -447,6 +461,28 @@ function updateFlight(dt){
   const pd=THREE.MathUtils.radToDeg(F.pitch),rd=THREE.MathUtils.radToDeg(F.roll);
   $('hud').innerHTML=`俯仰 <b>${Math.abs(pd).toFixed(0)}°</b> ${Math.abs(pd)<1?'水平':pd<0?'低頭（往前）':'抬頭（往後）'}<br>橫滾 <b>${Math.abs(rd).toFixed(0)}°</b> ${Math.abs(rd)<1?'水平':rd>0?'左側低（往左）':'右側低（往右）'}<br>偏航速度 <b>${(yT*8*57.3).toFixed(0)}°/s</b> ${Math.abs(yT)<.01?'':yT>0?'逆時針':'順時針'}<br>離地 <b>${(F.pos.y-1.85).toFixed(1)}</b> m${gnd>.05?`<br><b style="color:#c9740a">地面效應</b> 升力 +${(60*gnd*gnd).toFixed(0)}%（示意放大）`:''}`;
 }
+
+/* ---------- 教學情境 ---------- */
+const SW_IDS=['oFlow','oVortex','oGround','oCage','oThrust','oLab'];
+const SCENES={
+ att:{sw:[0,0,0,0,1,1],cam:{th:.55,ph:.32,dist:10.5,t:[0,2.4,0]},cmd:'hover',pos:[0,3.2,0]},
+ flow:{sw:[1,0,0,0,0,0],cam:{th:.5,ph:.16,dist:9.5,t:[0,2.0,0]},cmd:'hover',pos:[0,3.6,0]},
+ ground:{sw:[1,0,1,0,0,0],cam:{th:1.5708,ph:.05,dist:9,t:[0,1.6,0]},cmd:'down',pos:[0,3.2,0]},
+ vortex:{sw:[1,1,1,0,0,0],cam:{th:.8,ph:.32,dist:9.5,t:[-2.3,1.2,-2.3]},cmd:'hover',pos:[-2.2,2.4,-2.2]},
+ free:{sw:[1,1,1,0,1,1],cam:{th:.55,ph:.32,dist:10.5,t:[0,1.9,0]}}
+};
+function markScene(k){document.querySelectorAll('#scenes button').forEach(b=>b.classList.toggle('on',b.dataset.scene===k))}
+function applyScene(k){
+  const sc=SCENES[k];
+  SW_IDS.forEach((id,i)=>$(id).checked=!!sc.sw[i]);
+  if(sc.cmd){setCmd(sc.cmd);F.pos.set(...sc.pos);F.vel.set(0,0,0);F.pitch=F.roll=0;F.u=F.u.map(()=>.5)}
+  if(webglOK)V1.goal=sc.cam;
+  markScene(k);
+}
+document.querySelectorAll('#scenes button').forEach(b=>b.addEventListener('click',()=>applyScene(b.dataset.scene)));
+$('toolbar').addEventListener('change',e=>{if(e.target.type==='checkbox')markScene(null)});
+if(webglOK)V1.onUser=()=>{V1.goal=null};
+markScene('free');
 
 /* ---------- ② 拆解爆炸圖 ---------- */
 const STEPS=[
