@@ -82,14 +82,14 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
     <h3>四顆馬達轉速（拖曳可手動控制）</h3>
     <div id="sliders"></div>
     <div class="mrow" style="margin-top:8px"><span>槳轉速顯示</span><input type="range" min="0.2" max="3" step="0.1" value="1" id="sSpd" aria-label="螺旋槳與氣流的顯示速度"><span id="vSpd">1.0x</span></div>
-    <div class="hint">慢動作：槳上白點便於看轉向；調低可看清楚氣流螺旋。</div>
+    <div class="hint">慢動作：槳上白點便於看轉向；氣流會從槳上方匯入，再螺旋向下噴出。</div>
     <div class="chk">
       <label><input type="checkbox" id="oFlow" checked> 氣流／氣旋</label>
       <label><input type="checkbox" id="oThrust" checked> 推力箭頭</label>
       <label><input type="checkbox" id="oCage" checked> 球框</label>
       <label><input type="checkbox" id="oLab" checked> 馬達標籤</label>
     </div>
-    <div class="leg">馬達外圈：<span class="dot" style="background:#ff5a5f"></span>加速<span class="dot" style="background:#4c8dff"></span>減速<span class="dot" style="background:#8a93a8"></span>基準　氣流（螺旋線＋粒子＋向下箭頭）：<span class="dot" style="background:#ffb454"></span>逆時針槳<span class="dot" style="background:#5cc8ff"></span>順時針槳。機頭紅色小方塊＝前方。</div>
+    <div class="leg">馬達外圈：<span class="dot" style="background:#ff5a5f"></span>加速<span class="dot" style="background:#4c8dff"></span>減速<span class="dot" style="background:#8a93a8"></span>基準　氣流（髮絲狀細線）：<span class="dot" style="background:#ffb454"></span>逆時針槳<span class="dot" style="background:#5cc8ff"></span>順時針槳。機頭紅色小方塊＝前方。</div>
   </div>
 </div>
 </section>
@@ -152,7 +152,7 @@ th{background:#1a2744;color:var(--ac)}
 <div class="cards">
   <div class="card"><h4>① 升力從哪來？</h4><p>槳葉高速旋轉，把空氣向下推（下洗氣流）。依牛頓第三定律，空氣給槳一個向上的反作用力，就是升力。轉越快，推下去的空氣越多，升力越大。</p></div>
   <div class="card"><h4>② 為什麼要正反槳？</h4><p>馬達帶動槳轉，槳也會反推機身，形成「反扭力」。四軸讓對角兩顆順時針、另兩顆逆時針，反扭力互相抵銷，機身才不會原地打轉。</p></div>
-  <div class="card"><h4>③ 氣旋（螺旋氣流）</h4><p>旋轉的槳不只把空氣往下推，也帶著空氣旋轉，形成螺旋狀的氣流。頁面中橘色／青色螺旋氣流線的方向，就代表該顆槳的轉向。</p></div>
+  <div class="card"><h4>③ 氣旋（螺旋氣流）</h4><p>旋轉的槳不只把空氣往下推，也帶著空氣旋轉，形成螺旋狀的氣流。頁面中橘色／青色髮絲狀氣流線的螺旋方向，就代表該顆槳的轉向。</p></div>
   <div class="card"><h4>④ 怎麼轉彎、前進？</h4><p>不是靠方向舵，而是「改變轉速差」讓機身傾斜；升力跟著傾斜，就多出一個水平分力，機身便往那個方向飛。偏航則是利用反扭力的不平衡。</p></div>
   <div class="card"><h4>⑤ 足球無人機的球框</h4><p>球框把槳與機身包起來，碰撞或撞到人時保護槳葉；球框也讓機身可以在碰撞後滾動，但重心與氣流不對稱時，飛行姿態會更容易偏移。</p></div>
   <div class="card"><h4>⑥ 課堂小提問</h4><p>只有「右前」那顆馬達加速，機身會怎麼動？（提示：同時出現前傾？側傾？旋轉？）可在 ① 頁用滑桿實驗。</p></div>
@@ -255,30 +255,36 @@ catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTM
 const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,2,0),vel:new THREE.Vector3(),t:0};
 let D1=null,flows=[],arrows=[],labs=[],shadow=null,grid=null;
 function makeFlow(dir){
+  /* 髮絲狀氣流：許多細線，從槳上方匯入 → 通過槳盤 → 螺旋向下，尾端漸隱 */
   const grp=new THREE.Group();
-  const c=dir>0?0xffb454:0x5cc8ff, cc=dir>0?[1,.72,.35]:[.4,.8,1];
-  const H=6,R=.42,L=2.6,K=3.2;
-  const hp=(h,t)=>{const depth=t*L,r=R*(1+t*.8),ang=h*Math.PI*2/H-dir*(depth*K);return [r*Math.cos(ang),-.15-depth,r*Math.sin(ang)]};
-  const lineMats=[];
-  for(let h=0;h<H;h++){
-    const pts=[];for(let j=0;j<=48;j++){const p=hp(h,j/48);pts.push(new THREE.Vector3(p[0],p[1],p[2]))}
-    const m=new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.5});lineMats.push(m);
-    grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),m));
-  }
-  const N=84,geo=new THREE.BufferGeometry(),pos=new Float32Array(N*3),col=new Float32Array(N*3);
-  const seed=[];for(let i=0;i<N;i++)seed.push({t:Math.random(),h:i%H});
+  const cc=dir>0?[1,.72,.35]:[.4,.8,1];
+  const S=64,M=22,DL=.03,L=2.8,S0=-.45;
+  const nv=S*(M-1)*2;
+  const pos=new Float32Array(nv*3),col=new Float32Array(nv*3);
+  const st=[];for(let i=0;i<S;i++)st.push({r:.04+Math.sqrt(Math.random())*.5,a:Math.random()*6.283,K:2+Math.random()*1.8,h:Math.random()*(1-S0+M*DL)+S0,v:.8+Math.random()*.5,w:Math.random()*6.283});
+  const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.14,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
-  pts.frustumCulled=false;grp.add(pts);
-  const arr=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(0,-.15,0),1,c,.3,.22);grp.add(arr);
+  const lines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  lines.frustumCulled=false;grp.add(lines);
+  const pt=(e,s,out,o)=>{
+    const dep=Math.max(s,0)*L;
+    const r=e.r*(s<0?1-s*2.2:1+s*.45)+Math.sin(e.w+s*9)*.025*Math.max(s,0);
+    const ang=e.a-dir*(dep*e.K);
+    out[o]=r*Math.cos(ang);out[o+1]=-.1-s*L;out[o+2]=r*Math.sin(ang);
+  };
+  const al=(s,j)=>{const f=Math.pow(1-j/(M-1),1.3);const e=Math.min(1,Math.max(0,(s-S0)/.15))*Math.min(1,Math.max(0,(1-s)/.3));return f*e};
   grp.userData.update=(dt,u,spd)=>{
-    const sp=(.12+u*.5)*spd;
-    for(let i=0;i<N;i++){const s=seed[i];s.t+=dt*sp;if(s.t>1)s.t-=1;
-      const p=hp(s.h,s.t);pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];
-      const k=Math.sin(Math.PI*s.t)*clamp(u*1.8,.15,1);col[i*3]=cc[0]*k;col[i*3+1]=cc[1]*k;col[i*3+2]=cc[2]*k}
+    const sp=(.1+u*.55)*spd,br=clamp(u*1.9,.12,1);
+    let o=0;
+    for(let i=0;i<S;i++){const e=st[i];e.h+=dt*sp*e.v;if(e.h>1+M*DL)e.h=S0;
+      for(let j=0;j<M-1;j++){
+        const s1=e.h-j*DL,s2=e.h-(j+1)*DL;
+        const c1=s1<S0||s1>1?0:al(s1,j),c2=s2<S0||s2>1?0:al(s2,j+1);
+        const q1=clamp(s1,S0,1),q2=clamp(s2,S0,1);
+        pt(e,q1,pos,o*3);col[o*3]=cc[0]*c1*br;col[o*3+1]=cc[1]*c1*br;col[o*3+2]=cc[2]*c1*br;o++;
+        pt(e,q2,pos,o*3);col[o*3]=cc[0]*c2*br;col[o*3+1]=cc[1]*c2*br;col[o*3+2]=cc[2]*c2*br;o++;
+      }}
     geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
-    lineMats.forEach(m=>m.opacity=.15+u*.55);
-    arr.setLength(.5+u*1.9,.3,.22);
   };
   return grp;
 }
