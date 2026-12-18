@@ -126,6 +126,11 @@ main{margin-top:8px}
 .stage .snote{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:0 8px;line-height:1.6}
 .stage{height:max(320px,calc(100vh - 215px))}
 @media(max-width:600px){.rc svg{width:170px;height:auto}}
+.scenes button small{display:none}@media(min-width:1500px){.scenes button small{display:inline}}
+.snav{display:flex;gap:6px;margin-left:4px}
+.snav button{padding:3px 12px;border:2px solid var(--ac);border-radius:10px;background:#fff;color:var(--ac);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.snav #nextS{background:var(--ac);color:#fff}
+.snav button:disabled{opacity:.35;cursor:default}
 @media(max-width:900px){.stage{height:max(300px,56vh)}}
 @media(max-width:600px){header{padding-right:70px}.logo{height:44px}h1{font-size:17px}header p{display:none}}
 </style>
@@ -134,7 +139,7 @@ main{margin-top:8px}
 <button data-scene="flow">② 氣流<small>升力從哪來</small></button>
 <button data-scene="ground">③ 地面效應<small>側視・空氣墊</small></button>
 <button data-scene="vortex">④ 氣旋與牆角渦流</button>
-<button data-scene="free">自由</button></span><label class="vol" style="margin-left:auto">🔊 音量 <input type="range" id="sVol" min="0" max="100" value="50" aria-label="音量"></label></div>
+<button data-scene="free">自由</button></span><span class="snav"><button id="prevS" type="button">◀ 上一步</button><button id="nextS" type="button">下一步 ▶</button></span><label class="vol" style="margin-left:auto">🔊 音量 <input type="range" id="sVol" min="0" max="100" value="50" aria-label="音量"></label></div>
 <div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oSound" checked><span class="tg"><span class="knob"></span>音效<span class="st"></span></span></label></div></div>
 <div class="grid">
   <div class="stage" id="stage1">
@@ -600,17 +605,21 @@ const SCENES={
  free:{sw:[1,1,1,0,1,1],cam:{th:.55,ph:.32,dist:10.5,t:[0,1.9,0]}}
 };
 function markScene(k){document.querySelectorAll('#scenes button').forEach(b=>b.classList.toggle('on',b.dataset.scene===k))}
+const ORDER=['att','flow','ground','vortex','free'];let curS='att';
 function applyScene(k){
-  const sc=SCENES[k];
+  const sc=SCENES[k];curS=k;
+  $('prevS').disabled=k===ORDER[0];$('nextS').disabled=k===ORDER[ORDER.length-1];
   SW_IDS.forEach((id,i)=>$(id).checked=!!sc.sw[i]);
   if(sc.cmd){setCmd(sc.cmd);F.pos.set(...sc.pos);F.vel.set(0,0,0);F.pitch=F.roll=0;F.u=F.u.map(()=>.5)}
   if(webglOK)V1.goal=sc.cam;
   markScene(k);
 }
 document.querySelectorAll('#scenes button').forEach(b=>b.addEventListener('click',()=>applyScene(b.dataset.scene)));
+$('prevS').addEventListener('click',()=>applyScene(ORDER[Math.max(0,ORDER.indexOf(curS)-1)]));
+$('nextS').addEventListener('click',()=>applyScene(ORDER[Math.min(ORDER.length-1,ORDER.indexOf(curS)+1)]));
 $('toolbar').addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.id!=='oSound')markScene(null)});
 if(webglOK)V1.onUser=()=>{V1.goal=null};
-markScene('free');
+applyScene('att');
 
 /* ---------- ② 拆解爆炸圖 ---------- */
 const STEPS=[
