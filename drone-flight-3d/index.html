@@ -224,9 +224,9 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
     <canvas id="c1"></canvas>
     
     <div class="rc" id="rc" title="遙控器搖桿（美國手 Mode 2）：用滑鼠或手指拖曳">
-      <svg viewBox="0 0 260 110" width="230" height="97" role="img" aria-label="遙控器搖桿示意：左搖桿控制油門與偏航，右搖桿控制前後與左右">
+      <svg viewBox="0 0 260 110" width="230" height="97" role="img" aria-label="遙控器搖桿示意：左搖桿控制電門與偏航，右搖桿控制前後與左右">
         <rect x="2" y="2" width="256" height="106" rx="26" fill="#fff" stroke="#c3cee0" stroke-width="2"/>
-        <g font-size="10.5" font-weight="700" fill="#1b2a41" text-anchor="middle"><text x="70" y="17">左搖桿 · 油門／偏航</text><text x="190" y="17">右搖桿 · 俯仰／橫滾</text></g>
+        <g font-size="10.5" font-weight="700" fill="#1b2a41" text-anchor="middle"><text x="70" y="17">左搖桿 · 電門／偏航</text><text x="190" y="17">右搖桿 · 俯仰／橫滾</text></g>
         <g fill="#eef3fa" stroke="#b9c6dc" stroke-width="1.5"><circle cx="70" cy="62" r="30"/><circle cx="190" cy="62" r="30"/></g>
         <g stroke="#cfd9ea" stroke-width="1"><path d="M70 36v52M44 62h52M190 36v52M164 62h52"/></g>
         <g font-size="9" fill="#5a6b85"><text x="70" y="34" text-anchor="middle">上升</text><text x="70" y="96" text-anchor="middle">下降</text><text x="38" y="65" text-anchor="end">左轉</text><text x="102" y="65">右轉</text>
@@ -627,7 +627,7 @@ MOTORS.forEach((m,i)=>{
   r.querySelector('input').addEventListener('input',e=>{F.manual=true;F.tgt[i]=e.target.value/100;F.u[i]=F.tgt[i];JS.user=false;JS.L=[0,0];JS.R=[0,0];actKey='manual';$('why').innerHTML='<b>手動模式</b>：自己調整四顆馬達，觀察機身怎麼傾斜、旋轉。推動搖桿可回到搖桿控制。'});
 });
 const JS={L:[0,0],R:[0,0],user:false,drag:null};
-const ACT={up:['上升','油門'],down:['下降','油門'],yawL:['逆時針轉','偏航 Yaw'],yawR:['順時針轉','偏航 Yaw'],forward:['前進','俯仰 Pitch'],back:['後退','俯仰 Pitch'],left:['左移','橫滾 Roll'],right:['右移','橫滾 Roll']};
+const ACT={up:['上升','電門'],down:['下降','電門'],yawL:['逆時針轉','偏航 Yaw'],yawR:['順時針轉','偏航 Yaw'],forward:['前進','俯仰 Pitch'],back:['後退','俯仰 Pitch'],left:['左移','橫滾 Roll'],right:['右移','橫滾 Roll']};
 let actKey='';
 function activeCmds(L,R){const a=[],T=.22;
   if(L[1]<-T)a.push('up');else if(L[1]>T)a.push('down');
@@ -640,7 +640,7 @@ function showAction(list,force){
   if(!list.length){$('why').innerHTML=CMDS.hover.t;return}
   $('why').innerHTML=list.map(c=>'<div><span class="an">'+ACT[c][0]+'<small>'+ACT[c][1]+'</small></span> '+CMDS[c].t.replace(/^<b>.*?<\/b>：/,'')+'</div>').join('');
 }
-// 搖桿 → 四顆馬達：油門＝全部同加減；偏航／俯仰／橫滾各自用對角或兩側差速（與原本九個指令的差速表一致）
+// 搖桿 → 四顆馬達：電門＝全部同加減；偏航／俯仰／橫滾各自用對角或兩側差速（與原本九個指令的差速表一致）
 function applySticks(L,R){
   const t=-L[1],yw=L[0],pt=R[1],rl=R[0];
   const sg=[[1,-1,-1,1],[1,1,-1,-1],[1,-1,1,-1]];
