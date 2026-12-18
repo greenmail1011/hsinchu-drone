@@ -6,7 +6,7 @@
 <title>足球無人機｜3D 飛行原理與拆解教室</title>
 <meta name="claude:search" content="足球無人機教學用互動 3D 網頁。可用按鈕或四顆馬達滑桿操控球框無人機，觀看螺旋槳轉向、氣流（下洗氣流與螺旋氣旋）如何造成俯仰、橫滾、偏航與升降；另有分步驟的 3D 爆炸拆解圖。深色科技風格，類似四軸飛行器模擬器。">
 <style>
-:root{--bg:#0b1220;--panel:#121c31;--line:#25324d;--tx:#e8eefc;--mute:#9db0d3;--ac:#4cc3ff;--red:#ff5a5f;--blue:#4c8dff;--or:#ffb454}
+:root{--bg:#f1f5fb;--panel:#ffffff;--line:#d3dcea;--tx:#1b2a41;--mute:#5a6b85;--ac:#0b74d1;--red:#e5484d;--blue:#2f6fe0;--or:#ffb454}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -21,19 +21,21 @@ h1{margin:0;font-size:22px}
 header p{margin:4px 0 0;color:var(--mute);font-size:14px}
 nav{display:flex;gap:8px;max-width:1280px;margin:12px auto 0;padding:0 20px;flex-wrap:wrap}
 nav button{background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
-nav button.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
-.stage{position:relative;background:#0b1220;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(66vh,560px);min-height:340px}
+.stage{position:relative;background:#eef3fa;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(66vh,560px);min-height:340px}
 .stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .panel h3{margin:0 0 8px;font-size:15px;color:var(--ac)}
 .hint{color:var(--mute);font-size:12.5px}
-.lab{position:absolute;pointer-events:none;font-size:12px;background:rgba(8,14,28,.75);border:1px solid var(--line);border-radius:6px;padding:1px 6px;transform:translate(-50%,-100%);white-space:nowrap}
-.hud{position:absolute;left:10px;top:10px;font-size:13px;background:rgba(8,14,28,.8);border:1px solid var(--line);border-radius:8px;padding:6px 10px;line-height:1.6}
+.lab{position:absolute;pointer-events:none;font-size:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:1px 6px;transform:translate(-50%,-100%);white-space:nowrap}
+.hud{position:absolute;left:10px;top:10px;font-size:13px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;line-height:1.6}
 .hud b{color:var(--ac)}
 .tip{position:absolute;right:10px;bottom:8px;font-size:12px;color:var(--mute)}
+.cbar{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.cbar i{width:130px;height:10px;border-radius:5px;background:linear-gradient(90deg,#1b2a9a,#2f6fe0,#19d3e8,#7be07a,#ffe94a,#ff8a1f,#e5301f)}
 </style>
 <header>
   <img class="logo" alt="新竹市無人機創新科技協會 logo" src="../logo.webp">
@@ -50,9 +52,9 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 <section id="t1">
 <style>
 .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-.btns button{background:#1a2744;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 4px;font:inherit;font-size:13.5px;cursor:pointer}
-.btns button.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
-.why{background:#0d1730;border-left:3px solid var(--ac);padding:8px 10px;border-radius:6px;margin:6px 0 12px;font-size:14px;min-height:92px}
+.btns button{background:#e9f0fa;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 4px;font:inherit;font-size:13.5px;cursor:pointer}
+.btns button.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.why{background:#eef4fc;border-left:3px solid var(--ac);padding:8px 10px;border-radius:6px;margin:6px 0 12px;font-size:14px;min-height:92px}
 .mrow{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
 .mrow input{width:100%}
 .chk{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px}
@@ -63,6 +65,7 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
   <div class="stage" id="stage1">
     <canvas id="c1"></canvas>
     <div class="hud" id="hud"></div>
+    <div class="cbar"><span>氣流速度 低</span><i></i><span>高</span></div>
     <div class="tip">拖曳旋轉・滾輪縮放</div>
   </div>
   <div class="panel">
@@ -82,16 +85,16 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
     <h3>四顆馬達轉速（拖曳可手動控制）</h3>
     <div id="sliders"></div>
     <div class="mrow" style="margin-top:8px"><span>槳轉速顯示</span><input type="range" min="0.2" max="3" step="0.1" value="1" id="sSpd" aria-label="螺旋槳與氣流的顯示速度"><span id="vSpd">1.0x</span></div>
-    <div class="mrow"><span>氣流線粗細</span><input type="range" min="1" max="10" step="0.5" value="4" id="sWid" aria-label="氣流線粗細"><span id="vWid">4</span></div>
+    <div class="mrow"><span>氣流線粗細</span><input type="range" min="1" max="10" step="0.5" value="3" id="sWid" aria-label="氣流線粗細"><span id="vWid">3</span></div>
     <div class="hint">慢動作：槳上白點便於看轉向；氣流從槳盤往下螺旋噴出。</div>
     <div class="chk">
       <label><input type="checkbox" id="oFlow" checked> 氣流／氣旋</label>
       <label><input type="checkbox" id="oThrust" checked> 推力箭頭</label>
-      <label>球框 <select id="oCage" style="background:#1a2744;color:#e8eefc;border:1px solid #25324d;border-radius:6px;padding:2px 4px"><option value="faint">淡化（預設）</option><option value="full">完整</option><option value="ring">只留赤道環</option><option value="hide">隱藏</option></select></label>
+      <label><input type="checkbox" id="oCage"> 球框</label>
       <label><input type="checkbox" id="oGround" checked> 地面效應</label>
       <label><input type="checkbox" id="oLab" checked> 馬達標籤</label>
     </div>
-    <div class="leg">馬達外圈：<span class="dot" style="background:#ff5a5f"></span>加速<span class="dot" style="background:#4c8dff"></span>減速<span class="dot" style="background:#8a93a8"></span>基準　氣流（髮絲狀細線）：<span class="dot" style="background:#ffb454"></span>逆時針槳<span class="dot" style="background:#5cc8ff"></span>順時針槳。機頭紅色小方塊＝前方。</div>
+    <div class="leg">馬達外圈：<span class="dot" style="background:#e5484d"></span>加速<span class="dot" style="background:#2f6fe0"></span>減速<span class="dot" style="background:#8a93a8"></span>基準。機頭紅色小方塊＝前方。<br>氣流顏色＝速度：紅（快，槳正下方）→黃→綠→藍（慢）。靠近地面時氣流沿地面噴開，撞到牆角會捲成渦流。</div>
   </div>
 </div>
 </section>
@@ -99,17 +102,17 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 <section id="t2" hidden>
 <style>
 .steps{display:grid;gap:6px;margin-bottom:10px}
-.steps button{text-align:left;background:#1a2744;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px;cursor:pointer}
-.steps button.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
+.steps button{text-align:left;background:#e9f0fa;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+.steps button.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 .steps button.done{border-color:#2f7d5b}
-.sbox{background:#0d1730;border-left:3px solid var(--or);border-radius:6px;padding:8px 12px;font-size:14px}
+.sbox{background:#eef4fc;border-left:3px solid var(--or);border-radius:6px;padding:8px 12px;font-size:14px}
 .sbox h4{margin:0 0 4px;font-size:15px}
 .sbox ul{margin:4px 0 6px;padding-left:20px}
-.warn{color:#ffd28a}
-.ask{color:#9be3b5}
+.warn{color:#c9740a}
+.ask{color:#1b7a44}
 .nav2{display:flex;gap:8px;margin:10px 0 0}
-.nav2 button{flex:1;background:#1a2744;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
-.note{background:#2a2110;border:1px solid #5b4a1c;color:#ffd9a0;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.nav2 button{flex:1;background:#e9f0fa;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
+.note{background:#fff6df;border:1px solid #e6cf8c;color:#7a5600;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
 </style>
 <div class="note">說明：Facebook／Instagram 的 Reels 連結無法由我讀取（站方不允許），以下是依一般球框式足球無人機結構整理的「通用拆解流程」。請對照你的影片與實機（卡榫／螺絲位置、電池固定方式）微調文字。</div>
 <div class="grid">
@@ -132,26 +135,26 @@ main{max-width:1280px;margin:14px auto 40px;padding:0 20px}
 #quiz{padding:18px 22px}
 .qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--mute);font-size:14px}
 #qdots{display:flex;gap:6px}
-#qdots i{width:12px;height:12px;border-radius:50%;background:#25324d;cursor:pointer;display:block}
+#qdots i{width:12px;height:12px;border-radius:50%;background:#d3dcea;cursor:pointer;display:block}
 #qdots i.cur{background:var(--ac)}#qdots i.done{outline:2px solid #2f7d5b}
 #qtext{font-size:clamp(20px,2.6vw,28px);line-height:1.5;margin:6px 0 16px}
 #qopts{display:grid;gap:10px}
-.opt{display:flex;gap:14px;align-items:center;text-align:left;background:#1a2744;color:var(--tx);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;font-size:clamp(16px,2vw,21px);cursor:pointer}
-.opt b{flex:none;width:36px;height:36px;border-radius:50%;background:#25324d;display:grid;place-items:center;font-size:18px}
-.opt.sel{border-color:var(--ac);background:#14305a}.opt.sel b{background:var(--ac);color:#04121f}
-.opt.ok{border-color:#2fbf71;background:#0f3a28}.opt.ok b{background:#2fbf71;color:#04121f}
-.opt.bad{border-color:#ff5a5f;background:#40171b}.opt.bad b{background:#ff5a5f;color:#04121f}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:#e9f0fa;color:var(--tx);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;font-size:clamp(16px,2vw,21px);cursor:pointer}
+.opt b{flex:none;width:36px;height:36px;border-radius:50%;background:#d3dcea;display:grid;place-items:center;font-size:18px}
+.opt.sel{border-color:var(--ac);background:#d6e8ff}.opt.sel b{background:var(--ac);color:#fff}
+.opt.ok{border-color:#2fbf71;background:#dcf4e6}.opt.ok b{background:#2fbf71;color:#fff}
+.opt.bad{border-color:#ff5a5f;background:#fde3e5}.opt.bad b{background:#ff5a5f;color:#fff}
 .opt.dim{opacity:.45}
-#qexp{margin-top:14px;background:#0d1730;border-left:4px solid #2fbf71;border-radius:8px;padding:10px 14px;font-size:clamp(15px,1.8vw,19px)}
+#qexp{margin-top:14px;background:#eef4fc;border-left:4px solid #2fbf71;border-radius:8px;padding:10px 14px;font-size:clamp(15px,1.8vw,19px)}
 .qbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.qbtns button{flex:1;min-width:120px;background:#1a2744;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;cursor:pointer}
+.qbtns button{flex:1;min-width:120px;background:#e9f0fa;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;cursor:pointer}
 .qbtns #qreveal{background:var(--or);color:#2a1800;border-color:var(--or);font-weight:700}
-.qbtns #qdemo{background:#16324d;border-color:var(--ac)}
+.qbtns #qdemo{background:#dcecfb;border-color:var(--ac)}
 details.panel{margin-top:14px}summary{cursor:pointer;color:var(--ac)}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
-th{background:#1a2744;color:var(--ac)}
-.r{color:#ff8a8e}.b{color:#7fb0ff}
+th{background:#e9f0fa;color:var(--ac)}
+.r{color:#d6292f}.b{color:#1f5fd1}
 </style>
 <div class="panel" id="quiz">
   <div class="qtop"><span id="qno"></span><div id="qdots"></div></div>
@@ -201,11 +204,11 @@ const CMDS={
 function makeViewer(canvas,cfg){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b1220);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0xeef3fa);
   const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
   const v={renderer,scene,camera,th:cfg.th,ph:cfg.ph,dist:cfg.dist,target:new THREE.Vector3(...cfg.target)};
-  scene.add(new THREE.HemisphereLight(0xcfe3ff,0x1a2336,0.9));
-  const dl=new THREE.DirectionalLight(0xffffff,0.9); dl.position.set(4,8,5); scene.add(dl);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb9c7dc,1.0));
+  const dl=new THREE.DirectionalLight(0xffffff,0.8); dl.position.set(4,8,5); scene.add(dl);
   let drag=null;
   canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);if(v.onUser)v.onUser()});
   canvas.addEventListener('pointermove',e=>{if(!drag)return;v.th-=(e.clientX-drag.x)*0.008;v.ph=clamp(v.ph+(e.clientY-drag.y)*0.008,-0.3,1.45);drag={x:e.clientX,y:e.clientY}});
@@ -238,11 +241,11 @@ function buildDrone(){
   const bt=new THREE.Mesh(new THREE.BoxGeometry(.5,.24,.95),M(0xe8912d));bt.position.y=-.2;P.battery.add(bt);
   const bs=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.5),M(0x222222));bs.position.y=-.2;P.battery.add(bs);
   // 球框
-  const lm=()=>new THREE.LineBasicMaterial({color:0xcfe3ff,transparent:true,opacity:.5});
+  const lm=()=>new THREE.LineBasicMaterial({color:0x5b7fa8,transparent:true,opacity:.55});
   P.cageTop=new THREE.Group();P.cageBot=new THREE.Group();
   P.cageTop.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1.85,20,8,0,Math.PI*2,0,Math.PI/2)),lm()));
   P.cageBot.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1.85,20,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),lm()));
-  const eq=new THREE.Mesh(new THREE.TorusGeometry(1.85,.03,6,48),M(0xffffff,{emissive:0x334455}));eq.rotation.x=Math.PI/2;P.cageTop.add(eq);
+  const eq=new THREE.Mesh(new THREE.TorusGeometry(1.85,.03,6,48),M(0x5b7fa8));eq.rotation.x=Math.PI/2;P.cageTop.add(eq);
   // 馬達與槳
   XZ.forEach(([x,z],i)=>{
     const m=new THREE.Group();
@@ -254,7 +257,7 @@ function buildDrone(){
     const bl=new THREE.Mesh(new THREE.BoxGeometry(1.0,.02,.11),M(MOTORS[i].dir>0?0xffb454:0x5cc8ff));sp.add(bl);
     const tip=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0xffffff,{emissive:0x888888}));tip.position.x=.5;sp.add(tip);
     p.add(sp);P.spin.push(sp);
-    const disc=new THREE.Mesh(new THREE.CircleGeometry(.52,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(.52,32),new THREE.MeshBasicMaterial({color:0x6a8fb8,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));
     disc.rotation.x=-Math.PI/2;disc.position.y=.01;p.add(disc);P.discs.push(disc);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.56,.025,8,36),new THREE.MeshBasicMaterial({color:0x8a93a8}));
     ring.rotation.x=Math.PI/2;ring.position.y=-.02;p.add(ring);P.rings.push(ring);
@@ -267,98 +270,96 @@ function buildDrone(){
 /* ---------- ① 飛行姿態 ---------- */
 let V1=null,V2=null,webglOK=true;
 try{V1=makeViewer($('c1'),{th:0.55,ph:0.32,dist:10.5,target:[0,1.9,0]});V2=makeViewer($('c2'),{th:0.6,ph:0.3,dist:14,target:[0.4,0.3,0]});}
-catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTML='<div style="padding:24px;color:#ffd28a">此瀏覽器無法使用 WebGL，請改用較新的 Chrome／Edge／Safari 開啟。</div>')}
+catch(e){webglOK=false;document.querySelectorAll('.stage').forEach(s=>s.innerHTML='<div style="padding:24px;color:#c9740a">此瀏覽器無法使用 WebGL，請改用較新的 Chrome／Edge／Safari 開啟。</div>')}
 
-const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,3.2,0),vel:new THREE.Vector3(),t:0};
-let D1=null,flows=[],arrows=[],labs=[],shadow=null,grid=null,GF=null;
-function makeFlow(dir){
-  /* 氣流：整齊的同心層流，用帶狀面片畫出可調粗細的細線；從槳盤往下螺旋噴出，尾端漸隱 */
+const F={u:[.5,.5,.5,.5],tgt:[.5,.5,.5,.5],cmd:'hover',manual:false,pitch:0,roll:0,yaw:0,pos:new THREE.Vector3(0,2.6,0),vel:new THREE.Vector3(),t:0};
+let D1=null,flows=[],arrows=[],labs=[],shadow=null,grid=null,FF=null;
+const WALL=4.8;
+function jet(v,o){v=v<0?0:v>1?1:v;o[0]=clamp(1.5-Math.abs(4*v-3),0,1);o[1]=clamp(1.5-Math.abs(4*v-2),0,1);o[2]=clamp(1.5-Math.abs(4*v-1),0,1)}
+/* 氣流場（仿 CFD 流線圖）：顏色＝速度（紅快→藍慢）。
+   槳正下方：整齊平行的下洗氣流束（帶一點旋轉＝氣旋）；撞地後沿地面向外噴開；遇到牆角捲成渦流圈 */
+function makeFlowField(){
   const grp=new THREE.Group();
-  const cc=dir>0?[1,.72,.35]:[.4,.8,1];
-  const S=36,M=26,DL=.032,S0=0;let L=2.8;
-  const nv=S*M*2;
-  const pos=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=[];
-  for(let i=0;i<S;i++){const b=i*M*2;for(let j=0;j<M-1;j++){const k=b+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
-  const st=[];for(let i=0;i<S;i++){const ring=i%3,n=(i-ring)/3,rr=[.2,.36,.52][ring];st.push({r:rr,a:n/12*6.2832+ring*.26,K:1.8,h:S0+((n*5)%12)/12*(1-S0+M*DL)})}
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  geo.setIndex(idx);
-  const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  mesh.frustumCulled=false;grp.add(mesh);
-  const pt=(e,s,out,o)=>{
-    const dep=Math.max(s,0)*L,r=e.r*(s<0?1-s*2.2:1+s*.45),ang=e.a-dir*(dep*e.K);
-    out[o]=r*Math.cos(ang);out[o+1]=-.1-s*L;out[o+2]=r*Math.sin(ang);
-  };
-  const al=(s,j)=>{const f=Math.pow(1-j/(M-1),1.3);const e=Math.min(1,Math.max(0,(s-S0)/.15))*Math.min(1,Math.max(0,(1-s)/.3));return f*e};
-  const tp=new Float32Array(M*3),cl=new Float32Array(M),camL=new THREE.Vector3();
-  grp.userData.update=(dt,u,spd,wd,Lc)=>{
-    L=Lc;const sp=(.1+u*.55)*spd,br=clamp(u*1.9,.15,1);
-    grp.updateWorldMatrix(true,false);camL.copy(V1.camera.position);grp.worldToLocal(camL);
-    let o=0;
-    for(let i=0;i<S;i++){const e=st[i];e.h+=dt*sp;if(e.h>1+M*DL)e.h=S0;
-      for(let j=0;j<M;j++){const s=e.h-j*DL;pt(e,clamp(s,S0,1),tp,j*3);cl[j]=(s<S0||s>1)?0:al(s,j)}
-      for(let j=0;j<M;j++){
-        const a=j<M-1?j:j-1;
-        const tx=tp[(a+1)*3]-tp[a*3],ty=tp[(a+1)*3+1]-tp[a*3+1],tz=tp[(a+1)*3+2]-tp[a*3+2];
-        const vx=camL.x-tp[j*3],vy=camL.y-tp[j*3+1],vz=camL.z-tp[j*3+2];
-        let wx=ty*vz-tz*vy,wy=tz*vx-tx*vz,wz=tx*vy-ty*vx;
-        const wl=Math.hypot(wx,wy,wz),hw=wd*(.35+.65*(1-j/(M-1)));
-        const f=wl>1e-6?hw/wl:0;wx*=f;wy*=f;wz*=f;
-        const px=tp[j*3],py=tp[j*3+1],pz=tp[j*3+2],c=cl[j]*br;
-        pos[o*3]=px+wx;pos[o*3+1]=py+wy;pos[o*3+2]=pz+wz;
-        pos[o*3+3]=px-wx;pos[o*3+4]=py-wy;pos[o*3+5]=pz-wz;
-        for(let q=0;q<2;q++){col[(o+q)*3]=cc[0]*c;col[(o+q)*3+1]=cc[1]*c;col[(o+q)*3+2]=cc[2]*c}
-        o+=2;
-      }}
-    geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
-  };
-  return grp;
-}
-function makeGroundFlow(){
-  /* 地面效應：下洗氣流撞到地面後，沿地面向四周噴開，外圈再向上翻捲 */
-  const grp=new THREE.Group();
-  const S=56,M=14,DL=.035;
-  const pos=new Float32Array(S*M*2*3),col=new Float32Array(S*M*2*3),idx=[];
-  for(let i=0;i<S;i++){const b=i*M*2;for(let j=0;j<M-1;j++){const k=b+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
-  const st=[];for(let i=0;i<S;i++)st.push({a:i/S*6.2832,h:((i*7)%S)/S*(1+M*DL)});
+  const NC=22,PC=20,NG=18,PR=14,PL=26,PG=PR+PL;
+  const lineN=[];for(let i=0;i<4;i++){for(let k=0;k<NC;k++)lineN.push(PC);for(let k=0;k<NG;k++)lineN.push(PG)}
+  let TP=0;lineN.forEach(n=>TP+=n);
+  const pos=new Float32Array(TP*6),col=new Float32Array(TP*6),idx=[];
+  let bb=0;lineN.forEach(n=>{for(let j=0;j<n-1;j++){const k=(bb+j)*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}bb+=n});
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setIndex(idx);
-  const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
   mesh.frustumCulled=false;grp.add(mesh);
-  const rings=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.92,1,64),new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.03;grp.add(m);return m});
-  const ph=[0,.5];
-  const pt=(e,s,o)=>{const r=.25+s*3.1,y=.05+(s>.55?Math.pow((s-.55)/.45,2)*1.2:0);pos[o]=r*Math.cos(e.a);pos[o+1]=y;pos[o+2]=r*Math.sin(e.a)};
-  const al=(s,j)=>Math.pow(1-j/(M-1),1.3)*Math.min(1,s/.1)*Math.min(1,(1-s)/.25);
-  const camL=new THREE.Vector3(),P=new Float32Array(M*3),C=new Float32Array(M);
-  grp.userData.update=(dt,g,spd,wd)=>{
-    grp.updateWorldMatrix(true,false);camL.copy(V1.camera.position);grp.worldToLocal(camL);
-    let o=0;const br=.25+.75*g;
-    for(let i=0;i<S;i++){const e=st[i];e.h+=dt*(.35+.5*g)*spd;if(e.h>1+M*DL)e.h=0;
-      for(let j=0;j<M;j++){const s=e.h-j*DL;const q=clamp(s,0,1);pt(e,q,0);P[j*3]=pos[0];P[j*3+1]=pos[1];P[j*3+2]=pos[2];C[j]=(s<0||s>1)?0:al(s,j)}
-      for(let j=0;j<M;j++){
-        const a=j<M-1?j:j-1;
-        const tx=P[(a+1)*3]-P[a*3],ty=P[(a+1)*3+1]-P[a*3+1],tz=P[(a+1)*3+2]-P[a*3+2];
-        const vx=camL.x-P[j*3],vy=camL.y-P[j*3+1],vz=camL.z-P[j*3+2];
-        let wx=ty*vz-tz*vy,wy=tz*vx-tx*vz,wz=tx*vy-ty*vx;
-        const wl=Math.hypot(wx,wy,wz),f=wl>1e-6?wd*.9*(.35+.65*(1-j/(M-1)))/wl:0;wx*=f;wy*=f;wz*=f;
-        const px=P[j*3],py=P[j*3+1],pz=P[j*3+2],c=C[j]*br;
-        pos[o*3]=px+wx;pos[o*3+1]=py+wy;pos[o*3+2]=pz+wz;pos[o*3+3]=px-wx;pos[o*3+4]=py-wy;pos[o*3+5]=pz-wz;
-        for(let q=0;q<2;q++){col[(o+q)*3]=.75*c;col[(o+q)*3+1]=.92*c;col[(o+q)*3+2]=c}
-        o+=2;
-      }}
+  const P=new Float32Array(PG*3),C=new Float32Array(PG*3),cc=[0,0,0],BG=[.933,.953,.98];
+  const ex=new THREE.Vector3(),ez=new THREE.Vector3(),up=new THREE.Vector3(),dn=new THREE.Vector3(),pw=new THREE.Vector3(),S0=new THREE.Vector3();
+  let T=0,w=0;
+  const setC=(j,v,k)=>{jet(v,cc);C[j*3]=BG[0]+(cc[0]-BG[0])*k;C[j*3+1]=BG[1]+(cc[1]-BG[1])*k;C[j*3+2]=BG[2]+(cc[2]-BG[2])*k};
+  const emit=(n,wd,cam)=>{
+    for(let j=0;j<n;j++){
+      const a=j<n-1?j:j-1;
+      const tx=P[(a+1)*3]-P[a*3],ty=P[(a+1)*3+1]-P[a*3+1],tz=P[(a+1)*3+2]-P[a*3+2];
+      const vx=cam.x-P[j*3],vy=cam.y-P[j*3+1],vz=cam.z-P[j*3+2];
+      let wx=ty*vz-tz*vy,wy=tz*vx-tx*vz,wz=tx*vy-ty*vx;
+      const wl=Math.hypot(wx,wy,wz),f=wl>1e-6?wd*(.5+.5*Math.sin(Math.PI*j/(n-1)))/wl:0;wx*=f;wy*=f;wz*=f;
+      const o=w*6,px=P[j*3],py=P[j*3+1],pz=P[j*3+2];
+      pos[o]=px+wx;pos[o+1]=py+wy;pos[o+2]=pz+wz;pos[o+3]=px-wx;pos[o+4]=py-wy;pos[o+5]=pz-wz;
+      col[o]=col[o+3]=C[j*3];col[o+1]=col[o+4]=C[j*3+1];col[o+2]=col[o+5]=C[j*3+2];
+      w++;
+    }};
+  const hide=n=>{for(let j=0;j<n;j++){const o=w*6;for(let q=0;q<2;q++){pos[o+q*3]=0;pos[o+q*3+1]=-50;pos[o+q*3+2]=0;col[o+q*3]=BG[0];col[o+q*3+1]=BG[1];col[o+q*3+2]=BG[2]}w++}};
+  const pulse=(s,ph)=>.72+.28*Math.sin(6.2832*(s*4-T*.8+ph));
+  grp.userData.update=(dt,u,spd,wd,gnd,flowOn,oG)=>{
+    grp.visible=flowOn;if(!flowOn)return;
+    T+=dt*spd;w=0;
+    const q=D1.g.quaternion;
+    ex.set(1,0,0).applyQuaternion(q);ez.set(0,0,1).applyQuaternion(q);up.set(0,1,0).applyQuaternion(q);
+    dn.set(0,-.5,0).addScaledVector(up,-.5).normalize();
+    const cam=V1.camera.position,rings=[[4,.12],[8,.28],[10,.45]];
+    for(let i=0;i<4;i++){
+      D1.P.props[i].getWorldPosition(pw);S0.copy(pw).addScaledVector(up,-.12);
+      const lenG=(S0.y-.05)/Math.max(.2,-dn.y),len=oG?lenG:Math.min(lenG,2.6),reach=oG;
+      const kf=.6+.8*u[i],spin=MOTORS[i].dir;
+      let li=0;
+      rings.forEach(([cnt,rr])=>{for(let c=0;c<cnt;c++){
+        const th0=c/cnt*6.2832+rr*3;
+        for(let j=0;j<PC;j++){
+          const s=j/(PC-1),th=th0-spin*1.6*s*(.5+u[i]),r=rr*(1-.14*s),ct=Math.cos(th)*r,st=Math.sin(th)*r;
+          P[j*3]=S0.x+dn.x*s*len+ex.x*ct+ez.x*st;P[j*3+1]=S0.y+dn.y*s*len+ex.y*ct+ez.y*st;P[j*3+2]=S0.z+dn.z*s*len+ex.z*ct+ez.z*st;
+          setC(j,(.98-.4*s)*kf*(reach?1:1-.55*s),pulse(s,li*.37)*(reach?1:1-.75*s*s));
+        }
+        emit(PC,wd,cam);li++;
+      }});
+      const fx=S0.x+dn.x*len,fz=S0.z+dn.z*len,kg=.4+.6*gnd;
+      for(let j=0;j<NG;j++){
+        if(!reach){hide(PG);continue}
+        const a=j/NG*6.2832+.17*i,dx=Math.cos(a),dz=Math.sin(a),rs=.12+(j%3)*.14;
+        let tw=1e9;if(dx<-1e-3)tw=Math.min(tw,(-WALL-fx)/dx);if(dz<-1e-3)tw=Math.min(tw,(-WALL-fz)/dz);
+        const wh=tw<3.6,Rl=wh?.5:.34,turns=wh?1.7:1.1;
+        const re=Math.max(Math.min(3.0,tw-Rl-.06),rs+.35);
+        for(let m=0;m<PR;m++){const t=m/(PR-1),r=rs+(re-rs)*t;
+          P[m*3]=fx+dx*r;P[m*3+1]=.05+.05*Math.sin(Math.PI*t);P[m*3+2]=fz+dz*r;
+          setC(m,(.72-.45*t)*kf,kg*pulse(m/(PG-1),j*.21));}
+        const x0=fx+dx*re,z0=fz+dz*re;
+        for(let m=0;m<PL;m++){const t=m/(PL-1),th=-1.5708+t*turns*6.2832,R=Rl*(1-.18*t),lat=.35*t,k=PR+m;
+          P[k*3]=x0+dx*R*Math.cos(th)-dz*lat;P[k*3+1]=.05+Rl+R*Math.sin(th);P[k*3+2]=z0+dz*R*Math.cos(th)+dx*lat;
+          setC(k,(.24-.19*t)*kf,kg*pulse(k/(PG-1),j*.21));}
+        emit(PG,wd,cam);
+      }
+    }
     geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
-    rings.forEach((r,k)=>{ph[k]=(ph[k]+dt*.4*spd)%1;r.scale.setScalar(.4+ph[k]*3.3);r.material.opacity=(1-ph[k])*g*.55});
   };
   return grp;
 }
 if(webglOK){
   D1=buildDrone();V1.scene.add(D1.g);
-  grid=new THREE.GridHelper(10,20,0x2f4470,0x1a2744);V1.scene.add(grid);
-  shadow=new THREE.Mesh(new THREE.CircleGeometry(1.2,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.4,depthWrite:false}));
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(10.8,10.8),new THREE.MeshBasicMaterial({color:0xe2eaf5}));floor.rotation.x=-Math.PI/2;floor.position.y=-.01;V1.scene.add(floor);
+  grid=new THREE.GridHelper(10.8,18,0x9fb3d1,0xc4d2e6);V1.scene.add(grid);
+  const wallMat=new THREE.MeshBasicMaterial({color:0x9ec1f0,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false});
+  [[-WALL,0,Math.PI/2],[0,-WALL,0]].forEach(([x,z,ry])=>{const wl=new THREE.Mesh(new THREE.PlaneGeometry(10.8,2.4),wallMat);wl.position.set(x,1.2,z);wl.rotation.y=ry;V1.scene.add(wl);
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(wl.geometry),new THREE.LineBasicMaterial({color:0x5b7fa8}));e.position.copy(wl.position);e.rotation.copy(wl.rotation);V1.scene.add(e)});
+  shadow=new THREE.Mesh(new THREE.CircleGeometry(1.2,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.25,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;V1.scene.add(shadow);
-  GF=makeGroundFlow();V1.scene.add(GF);
+  FF=makeFlowField();V1.scene.add(FF);
   D1.XZ.forEach(([x,z],i)=>{
-    const f=makeFlow(MOTORS[i].dir);f.position.set(x,.3,z);D1.g.add(f);flows.push(f);
     const a=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(x,.3,z),1,0xffffff,.22,.16);D1.g.add(a);arrows.push(a);
     const l=document.createElement('div');l.className='lab';$('stage1').appendChild(l);labs.push(l);
   });
@@ -396,7 +397,7 @@ function updateFlight(dt){
   const acc=new THREE.Vector3(tmpV.x*G*thr,tmpV.y*G*thr-G,tmpV.z*G*thr);
   F.vel.addScaledVector(acc,dt);F.vel.multiplyScalar(1-Math.min(1,dt*1.1));
   F.pos.addScaledVector(F.vel,dt);
-  const B=3.4;
+  const B=3.0;
   if(F.pos.x>B||F.pos.x<-B){F.pos.x=clamp(F.pos.x,-B,B);F.vel.x*=-.2}
   if(F.pos.z>B||F.pos.z<-B){F.pos.z=clamp(F.pos.z,-B,B);F.vel.z*=-.2}
   if(F.pos.y<1.9){F.pos.y=1.9;if(F.vel.y<0)F.vel.y=0}
@@ -405,18 +406,16 @@ function updateFlight(dt){
   shadow.position.set(F.pos.x,.01,F.pos.z);shadow.scale.setScalar(1+(F.pos.y-1.9)*.15);
   const spd=parseFloat($('sSpd').value),wd=parseFloat($('sWid').value)*.008;$('vWid').textContent=$('sWid').value;$('vSpd').textContent=spd.toFixed(1)+'x';
   const flowOn=$('oFlow').checked,thOn=$('oThrust').checked,labOn=$('oLab').checked;
-  const cm=$('oCage').value,ct=D1.P.cageTop,cb=D1.P.cageBot,ln=cm==='faint'||cm==='full';
-  ct.children[0].visible=cb.children[0].visible=ln;ct.children[0].material.opacity=cb.children[0].material.opacity=cm==='full'?.5:.12;
-  ct.children[1].visible=cm!=='hide';
-  GF.visible=gnd>.02;if(GF.visible){GF.position.set(F.pos.x,0,F.pos.z);GF.userData.update(dt,gnd,spd,wd)}
+  const cOn=$('oCage').checked,ct=D1.P.cageTop,cb=D1.P.cageBot;
+  ct.children[0].visible=cb.children[0].visible=ct.children[1].visible=cOn;
+  D1.g.updateMatrixWorld(true);FF.userData.update(dt,u,spd,wd,gnd,flowOn,oG);
   for(let i=0;i<4;i++){
     const dir=MOTORS[i].dir,d=u[i]-BASE;
     D1.P.spin[i].rotation.y+=dir*(1.2+u[i]*3.2)*spd*dt;
     D1.P.discs[i].material.opacity=.03+u[i]*.1;
     D1.P.rings[i].material.color.setHex(d>.03?0xff5a5f:d<-.03?0x4c8dff:0x8a93a8);
-    flows[i].visible=flowOn;if(flowOn)flows[i].userData.update(dt,u[i],spd,wd,Math.min(2.8,hgt0-.12));
     arrows[i].visible=thOn;
-    if(thOn){arrows[i].setLength(.3+u[i]*2.2,.22,.16);arrows[i].setColor(d>.03?0xff5a5f:d<-.03?0x4c8dff:0xdddddd)}
+    if(thOn){arrows[i].setLength(.3+u[i]*2.2,.22,.16);arrows[i].setColor(d>.03?0xff5a5f:d<-.03?0x4c8dff:0x7a8aa6)}
     if(!F.manual){$('s'+i).value=Math.round(u[i]*100)}
     $('v'+i).textContent=Math.round(u[i]*100)+'%';
     // 標籤
@@ -424,11 +423,11 @@ function updateFlight(dt){
     if(labOn){const w=new THREE.Vector3();D1.P.props[i].getWorldPosition(w);w.y+=.55;w.project(V1.camera);
       const r=$('stage1').getBoundingClientRect();
       l.style.left=((w.x+1)/2*r.width)+'px';l.style.top=((1-w.y)/2*r.height)+'px';
-      l.style.color=dir>0?'#ffb454':'#5cc8ff';
+      l.style.color=dir>0?'#c9740a':'#0a7fb8';
       l.textContent=`${MOTORS[i].n} ${dir>0?'↺逆':'↻順'} ${Math.round(u[i]*100)}%`}
   }
   const pd=THREE.MathUtils.radToDeg(F.pitch),rd=THREE.MathUtils.radToDeg(F.roll);
-  $('hud').innerHTML=`俯仰 <b>${Math.abs(pd).toFixed(0)}°</b> ${Math.abs(pd)<1?'水平':pd<0?'低頭（往前）':'抬頭（往後）'}<br>橫滾 <b>${Math.abs(rd).toFixed(0)}°</b> ${Math.abs(rd)<1?'水平':rd>0?'左側低（往左）':'右側低（往右）'}<br>偏航速度 <b>${(yT*8*57.3).toFixed(0)}°/s</b> ${Math.abs(yT)<.01?'':yT>0?'逆時針':'順時針'}<br>離地 <b>${(F.pos.y-1.85).toFixed(1)}</b> m${gnd>.05?`<br><b style="color:#ffd28a">地面效應</b> 升力 +${(60*gnd*gnd).toFixed(0)}%（示意放大）`:''}`;
+  $('hud').innerHTML=`俯仰 <b>${Math.abs(pd).toFixed(0)}°</b> ${Math.abs(pd)<1?'水平':pd<0?'低頭（往前）':'抬頭（往後）'}<br>橫滾 <b>${Math.abs(rd).toFixed(0)}°</b> ${Math.abs(rd)<1?'水平':rd>0?'左側低（往左）':'右側低（往右）'}<br>偏航速度 <b>${(yT*8*57.3).toFixed(0)}°/s</b> ${Math.abs(yT)<.01?'':yT>0?'逆時針':'順時針'}<br>離地 <b>${(F.pos.y-1.85).toFixed(1)}</b> m${gnd>.05?`<br><b style="color:#c9740a">地面效應</b> 升力 +${(60*gnd*gnd).toFixed(0)}%（示意放大）`:''}`;
 }
 
 /* ---------- ② 拆解爆炸圖 ---------- */
@@ -451,7 +450,7 @@ const PART_OFF=(P,XZ)=>({
 const hiMats=[];
 if(webglOK){
   D2=buildDrone();V2.scene.add(D2.g);
-  const g2=new THREE.GridHelper(14,28,0x2f4470,0x1a2744);g2.position.y=-3.3;V2.scene.add(g2);
+  const g2=new THREE.GridHelper(14,28,0x9fb3d1,0xc9d6ea);g2.position.y=-3.3;V2.scene.add(g2);
   offs=PART_OFF(D2.P,D2.XZ);
   V2.onUser=()=>{auto2=false;$('auto').textContent='自轉：關'};
 }
@@ -460,7 +459,7 @@ function setHi(k,on){
   partObjs(k).forEach(o=>o.traverse(n=>{
     if(!n.material)return;const m=n.material;
     if(m.emissive&&!m.userData.noHi){m.userData.e0=m.userData.e0??m.emissive.getHex();m.emissive.setHex(on?0x1f6fa8:m.userData.e0)}
-    else if(m.color&&n.isLineSegments){m.userData.c0=m.userData.c0??m.color.getHex();m.color.setHex(on?0x4cc3ff:m.userData.c0);m.opacity=on?.95:.5}
+    else if(m.color&&n.isLineSegments){m.userData.c0=m.userData.c0??m.color.getHex();m.color.setHex(on?0x0b74d1:m.userData.c0);m.opacity=on?.95:.5}
   }));
 }
 function showStep(n){
