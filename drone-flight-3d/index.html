@@ -140,7 +140,7 @@ main{margin-top:8px}
 <button data-scene="ground">③ 地面效應<small>側視・空氣墊</small></button>
 <button data-scene="vortex">④ 氣旋與牆角渦流</button>
 <button data-scene="free">自由</button></span><span class="snav"><button id="prevS" type="button">◀ 上一步</button><button id="nextS" type="button">下一步 ▶</button></span><label class="vol" style="margin-left:auto">🔊 音量 <input type="range" id="sVol" min="0" max="100" value="50" aria-label="音量"></label></div>
-<div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>馬達標籤<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oSound" checked><span class="tg"><span class="knob"></span>音效<span class="st"></span></span></label></div></div>
+<div class="trow"><span class="tbl">進階開關</span><label class="sw"><input type="checkbox" id="oFlow" checked><span class="tg"><span class="knob"></span>氣流<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oVortex" checked><span class="tg"><span class="knob"></span>氣旋<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oGround" checked><span class="tg"><span class="knob"></span>地面效應<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oCage"><span class="tg"><span class="knob"></span>球框<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oThrust" checked><span class="tg"><span class="knob"></span>推力箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oLab" checked><span class="tg"><span class="knob"></span>轉向箭頭<span class="st"></span></span></label><label class="sw"><input type="checkbox" id="oSound" checked><span class="tg"><span class="knob"></span>音效<span class="st"></span></span></label></div></div>
 <div class="grid">
   <div class="stage" id="stage1">
     <canvas id="c1"></canvas>
@@ -194,7 +194,7 @@ main{margin-top:8px}
     <div class="mrow" style="margin-top:8px"><span>槳轉速顯示</span><input type="range" min="0.2" max="3" step="0.1" value="1" id="sSpd" aria-label="螺旋槳與氣流的顯示速度"><span id="vSpd">1.0x</span></div>
     <div class="mrow"><span>氣流線粗細</span><input type="range" min="1" max="10" step="0.5" value="3" id="sWid" aria-label="氣流線粗細"><span id="vWid">3</span></div>
     <div class="hint">慢動作：槳上白點便於看轉向；氣流從槳盤往下螺旋噴出。</div>
-    <div class="leg">馬達外圈：<span class="dot" style="background:#e5484d"></span>加速<span class="dot" style="background:#2f6fe0"></span>減速<span class="dot" style="background:#8a93a8"></span>基準。機頭紅色小方塊＝前方。<br>氣流顏色＝速度：紅（快，槳正下方）→黃→綠→藍（慢）。靠近地面時氣流沿地面噴開（地面效應）。勾選「氣旋」後，槳下方氣流會旋轉，撞到牆面、牆角時捲成渦流。</div>
+    <div class="leg">轉向箭頭：<span class="dot" style="background:#ff9a1f"></span>橘＝逆時針↺（槳也是橘色）<span class="dot" style="background:#13a8e8"></span>青＝順時針↻，箭頭會跟著槳的方向慢轉。<br>馬達外圈：<span class="dot" style="background:#e5484d"></span>加速<span class="dot" style="background:#2f6fe0"></span>減速<span class="dot" style="background:#8a93a8"></span>基準。機頭紅色小方塊＝前方。<br>氣流顏色＝速度：紅（快，槳正下方）→黃→綠→藍（慢）。靠近地面時氣流沿地面噴開（地面效應）。勾選「氣旋」後，槳下方氣流會旋轉，撞到牆面、牆角時捲成渦流。</div>
   </div>
 </div>
 </section>
@@ -326,7 +326,7 @@ function makeViewer(canvas,cfg){
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},o));
 function buildDrone(){
   const A=0.75, XZ=[[-A,-A],[A,-A],[-A,A],[A,A]];
-  const g=new THREE.Group(), P={motors:[],props:[],spin:[],discs:[],rings:[]};
+  const g=new THREE.Group(), P={motors:[],props:[],spin:[],discs:[],rings:[],turn:[],tspin:[]};
   // 機架
   P.frame=new THREE.Group();
   [45,-45].forEach(d=>{const b=new THREE.Mesh(new THREE.BoxGeometry(2.12,0.07,0.14),M(0x2b3550));b.rotation.y=THREE.MathUtils.degToRad(d);P.frame.add(b)});
@@ -362,8 +362,15 @@ function buildDrone(){
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.56,.025,8,36),new THREE.MeshBasicMaterial({color:0x8a93a8}));
     ring.rotation.x=Math.PI/2;ring.position.y=-.02;p.add(ring);P.rings.push(ring);
     P.props.push(p);
+    // 轉向箭頭：弧形＋箭頭，橘＝逆時針、青＝順時針，並跟著槳的方向慢轉
+    {const col=MOTORS[i].dir>0?0xff9a1f:0x13a8e8,aw=new THREE.Group(),sg=new THREE.Group(),ar=new THREE.Group(),a=Math.PI*1.45,r=.66;
+     const arc=new THREE.Mesh(new THREE.TorusGeometry(r,.035,8,28,a),new THREE.MeshBasicMaterial({color:col}));ar.add(arc);
+     const cone=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,12),new THREE.MeshBasicMaterial({color:col}));
+     cone.position.set(r*Math.cos(a),r*Math.sin(a),0);cone.rotation.z=a;ar.add(cone);
+     ar.rotation.x=-Math.PI/2;sg.add(ar);aw.add(sg);aw.scale.x=MOTORS[i].dir>0?1:-1;aw.position.set(x,.62,z);aw.visible=false;
+     P.turn.push(aw);P.tspin.push(sg)}
   });
-  [P.frame,P.board,P.battery,P.cageTop,P.cageBot,...P.motors,...P.props].forEach(o=>g.add(o));
+  [P.frame,P.board,P.battery,P.cageTop,P.cageBot,...P.motors,...P.props,...P.turn].forEach(o=>g.add(o));
   return {g,P,XZ};
 }
 
@@ -530,8 +537,9 @@ function updateFlight(dt){
     if(!F.manual){$('s'+i).value=Math.round(u[i]*100)}
     $('v'+i).textContent=Math.round(u[i]*100)+'%';
     // 標籤
-    const l=labs[i];l.style.display=labOn?'block':'none';
-    if(labOn){const w=new THREE.Vector3();D1.P.props[i].getWorldPosition(w);w.y+=.55;w.project(V1.camera);
+    D1.P.turn[i].visible=labOn;D1.P.tspin[i].rotation.y+=1.1*spd*dt*(.5+u[i]);
+    const l=labs[i];l.style.display='none';
+    if(false){const w=new THREE.Vector3();D1.P.props[i].getWorldPosition(w);w.y+=.55;w.project(V1.camera);
       const r=$('stage1').getBoundingClientRect();
       l.style.left=((w.x+1)/2*r.width)+'px';l.style.top=((1-w.y)/2*r.height)+'px';
       l.style.color=dir>0?'#c9740a':'#0a7fb8';
@@ -598,8 +606,8 @@ function updateSticks(dt){
 /* ---------- 教學情境 ---------- */
 const SW_IDS=['oFlow','oVortex','oGround','oCage','oThrust','oLab'];
 const SCENES={
- att:{sw:[0,0,0,0,1,1],cam:{th:.55,ph:.32,dist:10.5,t:[0,2.4,0]},cmd:'hover',pos:[0,3.2,0]},
- flow:{sw:[1,0,0,0,0,0],cam:{th:.5,ph:.16,dist:9.5,t:[0,2.0,0]},cmd:'hover',pos:[0,3.6,0]},
+ att:{sw:[0,0,0,0,1,1],cam:{th:.55,ph:.42,dist:7,t:[0,3.0,0]},cmd:'hover',pos:[0,3.2,0]},
+ flow:{sw:[1,0,0,0,0,1],cam:{th:.5,ph:.16,dist:9.5,t:[0,2.0,0]},cmd:'hover',pos:[0,3.6,0]},
  ground:{sw:[1,0,1,0,0,0],cam:{th:1.5708,ph:.05,dist:9,t:[0,1.6,0]},cmd:'down',pos:[0,3.2,0]},
  vortex:{sw:[1,1,1,0,0,0],cam:{th:.8,ph:.32,dist:9.5,t:[-2.3,1.2,-2.3]},cmd:'hover',pos:[-2.2,2.4,-2.2]},
  free:{sw:[1,1,1,0,1,1],cam:{th:.55,ph:.32,dist:10.5,t:[0,1.9,0]}}
