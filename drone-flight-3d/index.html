@@ -189,10 +189,10 @@ main{margin-top:8px}
  .scenes button{font-size:14px;padding:3px 10px;white-space:nowrap}
  .snav button{font-size:14px;padding:3px 10px;white-space:nowrap}
  .sw .tg{font-size:13px;white-space:nowrap}
- .stage{height:max(340px,58svh)}
+ .stage{height:clamp(260px,calc(100svh - 380px),440px)}
  .hud{font-size:11px;padding:3px 6px;line-height:1.35}
  .cbar,.tip{display:none}
- .rc{bottom:6px}.rc svg{width:min(330px,94vw)}
+ .rc{position:static;transform:none;margin:8px auto 0;width:fit-content;max-width:100%;border:1px solid var(--line);box-shadow:none}.rc svg{width:min(330px,96vw)}
  .panel{padding:10px}
  .fun-b{flex-direction:column;align-items:center}
 }
@@ -715,6 +715,12 @@ function updateSticks(dt){
     el.classList.toggle('act',Math.hypot(t[0],t[1])>.2);
   });
 }
+/* 手機：搖桿移到舞台下方，不遮住無人機 */
+(function(){
+  const rc=$('rc'),st=$('stage1'),mq=matchMedia('(max-width:600px)');
+  const place=()=>{if(mq.matches){if(rc.parentNode===st)st.parentNode.insertBefore(rc,st.nextSibling)}else if(rc.parentNode!==st)st.appendChild(rc)};
+  place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);
+})();
 /* ---------- 教學情境 ---------- */
 const SW_IDS=['oFlow','oVortex','oGround','oCage','oThrust','oLab'];
 const SCENES={
