@@ -487,9 +487,9 @@ function buildDrone(){
     [0xd33a2c,0xe5c01a,0x2f6fd8].forEach((c,k)=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.22,6),M(c));w.rotation.z=Math.PI/2;w.position.set((x>0?-.18:.18),-.13,(k-1)*.03);m.add(w)});
     m.position.set(x,.05,z);P.motors.push(m);
     const p=new THREE.Group();p.position.set(x,.3,z);
-    // 螺旋槳：3 葉、扭轉＋錐形弦長＋翼剖面弧度；轂＋鎖固螺帽
+    // 螺旋槳：2 葉、扭轉＋錐形弦長＋翼剖面弧度；轂＋鎖固螺帽
     const sp=new THREE.Group();
-    const NB=3,bladeGeo=makeBlade(.5,.07,.13,.07,38,14);
+    const NB=2,bladeGeo=makeBlade(.5,.07,.15,.08,38,14);
     const pm=M(dirc,{roughness:.35,metalness:.05,transparent:true,opacity:.93,side:THREE.DoubleSide});
     for(let k=0;k<NB;k++){const bl=new THREE.Mesh(bladeGeo,pm);bl.rotation.y=k*2*Math.PI/NB;if(MOTORS[i].dir<0)bl.scale.z=-1;sp.add(bl)}
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.05,16),M(0x2a2f3a,{metalness:.5}));hub.position.y=0;sp.add(hub);
@@ -813,7 +813,7 @@ applyScene('att');
 
 /* ---------- ② 拆解爆炸圖 ---------- */
 const STEPS=[
- {k:'full',t:'0　完整機體（先觀察）',body:'<ul><li>先認識：球框（上、下半）、電池、飛控板、機架、4 顆馬達、4 片螺旋槳。</li><li>用手機拍下接線、螺旋槳位置與方向，當作還原依據。</li></ul>',ask:'請學生數：槳有幾片？哪兩顆是同一轉向？'},
+ {k:'full',t:'0　完整機體（先觀察）',body:'<ul><li>先認識：球框（上、下半）、電池、飛控板、機架、4 顆馬達、4 片螺旋槳。</li><li>用手機拍下接線、螺旋槳位置與方向，當作還原依據。</li></ul>',ask:'請學生數：槳有幾葉（這台是雙葉）？哪兩顆是同一轉向？'},
  {k:'battery',parts:['battery'],t:'1　關機、拔電池（最先做）',body:'<ul><li>確認遙控器與機身電源關閉，再取下電池。</li><li>電池放在防火袋／耐熱盤上，不要壓、不要摔。</li></ul>',warn:'未拔電池前不要碰槳；鋰電池破皮、鼓包請停用。',ask:'為什麼「先拔電池」是第一步？'},
  {k:'cageTop',parts:['cageTop'],t:'2　打開球框：上半球',body:'<ul><li>找到球框接合處（卡榫／扣環／螺絲），依機型鬆開。</li><li>先拆上半球，露出螺旋槳與機身上方。</li></ul>',warn:'不要用蠻力扳球框，避免折斷卡榫。',ask:'球框保護了什麼？少了球框，碰撞會怎樣？'},
  {k:'cageBot',parts:['cageBot'],t:'3　取下下半球框',body:'<ul><li>翻面或托住機身，取下下半球。</li><li>機身這時只剩機架、馬達、槳、飛控板。</li></ul>',warn:'螺絲分袋收好，標註「球框用」。'},
