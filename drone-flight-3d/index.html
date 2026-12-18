@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>足球無人機｜3D 飛行原理與拆解教室</title>
+<meta name="description" content="互動式 3D 教學：用搖桿操控足球無人機，看四顆螺旋槳如何產生俯仰、橫滾、偏航，並呈現下洗氣流、氣旋、牆角渦流與地面效應，另有拆解爆炸圖與 6 題選擇題。新竹市無人機創新科技協會。">
+<meta name="theme-color" content="#0b74d1">
+<link rel="icon" href="../logo.webp">
+<link rel="canonical" href="https://hcdrone.org.tw/drone-flight-3d/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="新竹市無人機創新科技協會">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="足球無人機 3D 飛行原理教室｜俯仰・橫滾・偏航・氣流・地面效應">
+<meta property="og:description" content="互動式 3D 教學：用搖桿操控足球無人機，看四顆螺旋槳如何產生俯仰、橫滾、偏航，並呈現下洗氣流、氣旋、牆角渦流與地面效應，另有拆解爆炸圖與 6 題選擇題。新竹市無人機創新科技協會。">
+<meta property="og:url" content="https://hcdrone.org.tw/drone-flight-3d/">
+<meta property="og:image" content="https://hcdrone.org.tw/drone-flight-3d/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="足球無人機 3D 飛行原理教室：下洗氣流與氣旋視覺化">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="足球無人機 3D 飛行原理教室｜俯仰・橫滾・偏航・氣流・地面效應">
+<meta name="twitter:description" content="互動式 3D 教學：用搖桿操控足球無人機，看四顆螺旋槳如何產生俯仰、橫滾、偏航，並呈現下洗氣流、氣旋、牆角渦流與地面效應，另有拆解爆炸圖與 6 題選擇題。新竹市無人機創新科技協會。">
+<meta name="twitter:image" content="https://hcdrone.org.tw/drone-flight-3d/og.jpg">
 <meta name="claude:search" content="足球無人機教學用互動 3D 網頁。可用按鈕或四顆馬達滑桿操控球框無人機，觀看螺旋槳轉向、氣流（下洗氣流與螺旋氣旋）如何造成俯仰、橫滾、偏航與升降；另有分步驟的 3D 爆炸拆解圖。深色科技風格，類似四軸飛行器模擬器。">
 <style>
 :root{--bg:#f1f5fb;--panel:#ffffff;--line:#d3dcea;--tx:#1b2a41;--mute:#5a6b85;--ac:#0b74d1;--red:#e5484d;--blue:#2f6fe0;--or:#ffb454}
@@ -152,6 +171,32 @@ main{margin-top:8px}
 .why .an small{margin-left:6px;color:#e1f0ff;font-weight:400}
 .why div:first-child .an{margin-top:0}
 @media(max-width:900px){.stage{height:max(300px,56vh)}}
+/* ---- 手機版：舞台優先、情境與開關改成可橫向滑動的單列 ---- */
+@media(max-width:600px){
+ header{padding:8px 58px 0 12px;min-height:46px}
+ header h1{font-size:14.5px}header p{display:none}
+ header .logo{height:40px}
+ .snav{order:-1;margin-left:0}
+ .logo{height:40px;top:6px;right:10px}
+ nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin:6px 0 0;padding:0 12px;scrollbar-width:none}
+ nav::-webkit-scrollbar,.trow::-webkit-scrollbar{display:none}
+ nav button{flex:none;font-size:13px;padding:5px 12px}
+ main{margin-top:6px;padding-left:8px;padding-right:8px}
+ .toolbar{position:static!important;padding:6px 8px;margin-bottom:6px}
+ .tbl{display:none}
+ .trow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+ .trow>*{flex:none}.scenes{flex-wrap:nowrap}
+ .scenes button{font-size:14px;padding:3px 10px;white-space:nowrap}
+ .snav button{font-size:14px;padding:3px 10px;white-space:nowrap}
+ .sw .tg{font-size:13px;white-space:nowrap}
+ .stage{height:max(340px,58svh)}
+ .hud{font-size:11px;padding:3px 6px;line-height:1.35}
+ .cbar,.tip{display:none}
+ .rc{bottom:6px}.rc svg{width:min(330px,94vw)}
+ .panel{padding:10px}
+ .fun-b{flex-direction:column;align-items:center}
+}
+
 @media(max-width:600px){header{padding-right:70px}.logo{height:44px}h1{font-size:17px}header p{display:none}}
 </style>
 <div class="toolbar" id="toolbar"><div class="trow"><span class="tbl">教學情境</span><span id="scenes" class="scenes">
